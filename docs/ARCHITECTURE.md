@@ -2,12 +2,12 @@
 
 ## 1. Architectural Overview
 
-**AEXPack** (`io.github.ardinal03.AEXPack`) is a layered Python 3 + GTK4/Libadwaita desktop application in the **AEX Ecosystem** that strictly separates **UI presentation (AEXDeck Dark-Slate Glass)**, **domain/audit services**, **unprivileged read-only backend adapters**, and a **narrowly scoped, fail-closed privileged helper** invoked via PolicyKit (`pkexec`).
+**AEXPack** (`io.github.ardinal03.AEXPack`) is a layered Python 3 + GTK4/Libadwaita desktop application in the **AEX Ecosystem** that strictly separates **native Ubuntu / Libadwaita UI presentation**, **domain/audit services**, **unprivileged read-only backend adapters**, and a **narrowly scoped, fail-closed privileged helper** invoked via PolicyKit (`pkexec`).
 
 ```mermaid
 flowchart TD
-    UI["GTK4 / Libadwaita UI (AEXDeck Dark-Slate Glass + Gtk.Snapshot)"]
-    VM["AEXPackWindow (NavigationSplitView + ThreadPool + Mutexes)"]
+    UI["GTK4 / Libadwaita UI (Native Ubuntu App Center Style + Gtk.Snapshot)"]
+    VM["AEXPackWindow (NavigationSplitView + Global SearchBar + ThreadPool)"]
     DOM["Services: AuditService, SafetyEngine (apt-get -s), History, Settings, Monitor, Export"]
     SNAP_R["Snap Read Adapter (/run/snapd.socket + /proc + ~/snap + /var/snap)"]
     APT_R["APT Read Adapter (python3-apt + dpkg-query + /var/cache/apt/archives)"]
@@ -54,7 +54,8 @@ AEXPack/
 ├── pyproject.toml
 ├── docs/
 │   ├── CONTEXT.md
-│   └── ARCHITECTURE.md
+│   ├── ARCHITECTURE.md
+│   └── NEXT_RELEASE.md
 ├── src/
 │   └── aexpack/
 │       ├── __init__.py                    # APP_ID (io.github.ardinal03.AEXPack), APP_VERSION (1.0.0)
@@ -85,16 +86,16 @@ AEXPack/
 │       ├── helper/
 │       │   └── aexpack_helper.py          # Privileged root helper (/usr/libexec/aexpack-helper)
 │       └── ui/
-│           ├── helpers.py                 # Pango markup-safe Adw row/group builders (centralized)
-│           ├── style.css                  # AEXDeck Dark-Slate Glass palette & semantic badges
-│           ├── window.py                  # AEXPackWindow, NavigationSplitView, theme, actions, mutexes
+│           ├── helpers.py                 # Pango markup-safe Adw row/group builders & Ubuntu SpinRow setup
+│           ├── style.css                  # Minimal native Ubuntu / Libadwaita companion stylesheet
+│           ├── window.py                  # AEXPackWindow, NavigationSplitView, Global SearchBar, sidebar actions
 │           ├── views/
-│           │   ├── overview_view.py       # Metrics, disk partitions, storage bar, health, Top 5, retain
-│           │   ├── cleanup_view.py        # Categorized audit, protected banner, folder inspect, Review badges
-│           │   ├── packages_view.py       # Unified list, Manual/Apps filter, sorting, NavigationView
-│           │   ├── package_detail.py      # Full breakdown, revisions, Running/Held banners, actions
-│           │   ├── updates_view.py        # Snap/APT/Flatpak updates, APT refresh age, Running warnings
-│           │   └── history_view.py        # All-time reclaimed stats & expandable run logs
+│           │   ├── overview_view.py       # 4x1/2x2 KPI cards, disk cards, storage bar, Top 6 cards, health, retain
+│           │   ├── cleanup_view.py        # Categorized audit, native protected banner, folder inspect, Review badges
+│           │   ├── packages_view.py       # Underline filter tabs, separate info/sort/grid-list bar, NavigationView
+│           │   ├── package_detail.py      # Unified headerbar detail with 4-column info strip, breakdown & actions
+│           │   ├── updates_view.py        # Summary card, Snap/APT/Flatpak updates, APT refresh age, Running warnings
+│           │   └── history_view.py        # All-time reclaimed stats cards & expandable run logs
 │           └── widgets/
 │               ├── storage_bar.py         # Pure GTK4 Gtk.Snapshot segmented bar & legend dots
 │               ├── dry_run_dialog.py      # Itemized preview, collateral warnings, blocked items
@@ -115,9 +116,9 @@ AEXPack/
 └── tests/
     ├── test_snap_backend.py
     ├── test_apt_and_safety.py
-    ├── test_phase2_features.py
-    ├── test_v030_features.py
-    └── test_hardening.py                  # Security, static audit, i18n coverage, XML, Gtk.Snapshot, fatal-warnings
+    ├── test_services_and_flatpak.py
+    ├── test_health_and_export.py
+    └── test_hardening.py                  # Security, static audit, CSS audit, i18n coverage, XML, fatal-warnings
 ```
 
 ---
@@ -144,14 +145,16 @@ AEXPack/
 
 ---
 
-## 4. AEXDeck Visual Design System & UI Safety
+## 4. Native Ubuntu / Libadwaita Design System & UI Safety
 
-- **Theme Tokens (`ui/style.css`)**:
-  - Default **AEXDeck Dark Slate** (`Adw.ColorScheme.FORCE_DARK` + `.aex-dark-slate` class): `#0D1017` background with radial soft-blue ambient glow, `#111622` sidebar/headerbar, `rgba(21, 26, 36, 0.88)` cards with `#1F2A3E` rim border, `#38BDF8` → `#4F8CFF` accents, `#10B981` / `#F59E0B` / `#EF4444` semantic status pills, and `Ubuntu Mono` tabular numeric readouts.
-  - Live **Follow GNOME System** option in `PreferencesDialog` (`Adw.ColorScheme.DEFAULT`).
+- **Native Theme & Minimal Companion CSS (`ui/style.css`)**:
+  - Defaults to **Follow System** (`Adw.ColorScheme.DEFAULT`) with **Dark** (`FORCE_DARK`) and **Light** (`FORCE_LIGHT`) choices in `PreferencesDialog`.
+  - Defers all primary surfaces (windows, sidebars, headerbars, cards, dialogs, popovers, banners, primary/secondary/destructive buttons, and dropdowns) to native Ubuntu Yaru / Libadwaita styling and system accent colors.
+  - Dynamically tracks `Adw.StyleManager.notify::dark` (`window.aex-native-dark`) strictly to keep semantic tags (`.aex-badge-*`) and the 4 Overview KPI icons crisp and high-contrast in both Ubuntu Dark and Light modes.
+  - Responsive `Adw.Breakpoint` rules lock the Overview KPI grid strictly to `4×1` (`> 960sp`) or `2×2` (`<= 960sp`) and collapse the navigation sidebar at `<= 760sp`.
 - **Zero Cairo**: `StorageBar` uses `Gtk.Widget.do_snapshot` with `Gsk.RoundedRect` + `Graphene.Rect` (hardware-accelerated on Wayland, never requires `python3-gi-cairo`).
 - **Centralized Pango Markup Safety (`ui/helpers.py`)**: Every `Adw.*Row` sets `set_use_markup(False)` before assigning titles/subtitles; `Adw.PreferencesGroup` and `Adw.AboutDialog` escape text via `GLib.markup_escape_text`. Enforced by static and `G_DEBUG=fatal-warnings` regression tests.
-- **Concurrency & Lifecycle**: Background scans and privileged batches execute on a bounded `ThreadPoolExecutor` with all GTK mutations marshalled through `GLib.idle_add`, guarded by `_scan_running`, `_scan_queued`, `_op_running`, and `_closing`.
+- **Concurrency & Lifecycle**: Background scans and privileged batches execute on a bounded `ThreadPoolExecutor` with all GTK mutations marshalled through `GLib.idle_add`, guarded by `_scan_running`, `_scan_queued`, `_op_running`, and `_closing`, with GLib timers and `Adw.StyleManager` signals cleanly disconnected on `close-request`.
 
 ---
 

@@ -73,6 +73,7 @@ class PackagesView(Adw.Bin):
             ("orphan", _("Unused")),
         ]
         first_btn: Optional[Gtk.ToggleButton] = None
+        self._all_filter_btn: Optional[Gtk.ToggleButton] = None
         self._flatpak_filter_btn: Optional[Gtk.ToggleButton] = None
         for mode, label in filter_defs:
             btn = Gtk.ToggleButton(label=label)
@@ -80,6 +81,7 @@ class PackagesView(Adw.Bin):
             btn.add_css_class("aex-filter-tab")
             if first_btn is None:
                 first_btn = btn
+                self._all_filter_btn = btn
                 btn.set_active(True)
             else:
                 btn.set_group(first_btn)
@@ -188,8 +190,11 @@ class PackagesView(Adw.Bin):
 
     def update_report(self, report: AuditReport) -> None:
         self._report = report
+        has_flatpak = len(report.flatpak_packages) > 0
         if self._flatpak_filter_btn is not None:
-            self._flatpak_filter_btn.set_visible(len(report.flatpak_packages) > 0)
+            self._flatpak_filter_btn.set_visible(has_flatpak)
+        if not has_flatpak and self._filter_mode == "flatpak" and self._all_filter_btn is not None:
+            self._all_filter_btn.set_active(True)
         self._nav_view.pop_to_tag("packages-list")
         self._reset_and_render()
 

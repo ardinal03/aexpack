@@ -20,7 +20,7 @@
 
 ---
 
-Part of the **AEX Ecosystem** alongside [AEXDeck](https://github.com/ardinal03/aexdeck) and **AEXTube**, **AEXPack** shares the cool **Dark-Slate Glass** aesthetic (`#0D1017` / `#151A24` / `#38BDF8` → `#4F8CFF`), Ubuntu typography, and local-first security discipline—purpose-built as a native GNOME Wayland maintenance deck for **Snap**, **APT**, and optional **Flatpak**.
+Part of the **AEX Ecosystem** alongside [AEXDeck](https://github.com/ardinal03/aexdeck) and **AEXTube**, **AEXPack** delivers a clean, **native Ubuntu / Libadwaita App Center-inspired** interface (automatically following your Ubuntu Light/Dark theme and system accent color) with Ubuntu typography and local-first security discipline—purpose-built as a native GNOME Wayland maintenance deck for **Snap**, **APT**, and optional **Flatpak**.
 
 ## ⚡ Why AEXPack?
 
@@ -44,7 +44,7 @@ Ubuntu App Center and GNOME Software focus on browsing and installing apps, whil
 
 - **📦 Full Per-Package Storage Breakdown**
   - GPU-rendered pure GTK4 `Gtk.Snapshot` segmented bars (zero Cairo dependency) breaking down **Active Package**, **Obsolete Revisions**, **User Data (`~/snap`, `~/.var/app`)**, and **System Data (`/var/snap`)**.
-  - Filter by **All / Manual & Apps / Snap / APT / Flatpak / Has Obsolete Revisions / Unused** and inspect running or held package indicators.
+  - Browse installed packages in an App Center-style **Card Grid** or **Compact List** with a global HeaderBar search bar, dedicated underline category tabs (**All / Apps / Snap / APT / Flatpak / Obsolete / Unused**), and unified single-headerbar **Package Detail** drill-down.
 
 - **🛡️ Safe-by-Default Maintenance Engine**
   - Runs read-only `apt-get -s` reverse-dependency simulation before every APT removal and automatically blocks any operation that would pull in critical system packages.
@@ -52,10 +52,10 @@ Ubuntu App Center and GNOME Software focus on browsing and installing apps, whil
   - Orphaned `~/snap` and `~/.var/app` directories include a quick **Inspect Folder** button and default to **Move to Trash** (`Gio.File.trash`).
 
 - **📊 System Health, History, Monitoring & Export**
-  - **Overview Deck**: `/` & `/home` disk space bars, Snap loop-mount & refresh schedule health, held/broken APT alerts, Top 5 largest packages, and `system refresh.retain` control.
+  - **Overview Deck**: Strictly `4×1` / `2×2` interactive KPI cards, side-by-side `/` & `/home` disk partition cards, segmented storage bar, Top 6 largest package cards, Snap loop-mount & refresh schedule health, held/broken APT alerts, and Ubuntu-style `system refresh.retain` stepper control.
   - **Live Streaming Updates**: Real-time `apt-get` / `snap` / `flatpak` output streaming with animated progress, elapsed timer, and open-Snap `Running` warnings.
   - **History & Optional Monitoring**: All-time reclaimed-space stats (`~/.local/share/aexpack/history.json`), Markdown/JSON audit report export, and opt-in `systemd --user` threshold notifications.
-  - **AEXDeck Dark-Slate Glass + i18n**: Dark-Slate default with live *Follow GNOME System* toggle, GNOME keyboard shortcuts (`Ctrl+R/F/E/,/1..5/?`), and 100%-covered English & Indonesian (`id`) localization.
+  - **Native Ubuntu UI & i18n**: Clean **Follow System** default (with **Dark** & **Light** options), native Ubuntu controls and banners, App Center-style sidebar with bottom **Rescan** (inline scan status) & **Menu**, GNOME keyboard shortcuts (`Ctrl+R/F/E/,/1..5/?`), and 100%-covered English & Indonesian (`id`) localization.
 
 ---
 
@@ -63,8 +63,8 @@ Ubuntu App Center and GNOME Software focus on browsing and installing apps, whil
 
 ```mermaid
 flowchart TD
-    UI["GTK4 / Libadwaita UI (AEXDeck Dark-Slate Glass + Gtk.Snapshot)"]
-    WIN["AEXPackWindow (NavigationSplitView + ThreadPool + Mutexes)"]
+    UI["GTK4 / Libadwaita UI (Native Ubuntu App Center Style + Gtk.Snapshot)"]
+    WIN["AEXPackWindow (NavigationSplitView + Global SearchBar + ThreadPool)"]
     SVC["Services: Audit · SafetyEngine (apt-get -s) · History · Settings · Monitor · Export"]
     READ["Unprivileged Read Adapters: /run/snapd.socket · python3-apt · optional Flatpak"]
     USER["User-Space Actions: Gio.File.trash (~/snap & ~/.var/app) · user Flatpak"]

@@ -29,7 +29,7 @@ from aexpack.models import (
 )
 from aexpack.services.audit_service import AuditService
 from aexpack.services.export_service import write_report
-from aexpack.services.history_service import HistoryService, HistoryStats
+from aexpack.services.history_service import HistoryService
 from aexpack.services.monitor_service import MonitorService, send_desktop_notification
 from aexpack.services.privileged_client import PrivilegedClient
 from aexpack.services.safety_engine import SafetyEngine
@@ -63,7 +63,6 @@ class AEXPackWindow(Adw.ApplicationWindow):
             audit_service=self._audit_service,
         )
         self._report: Optional[AuditReport] = None
-        self._history_stats: Optional[HistoryStats] = None
         self._current_page = "overview"
         self._active_detail_pkg: Optional[PackageRecord] = None
         self._last_scan_at: Optional[datetime] = None
@@ -254,6 +253,7 @@ class AEXPackWindow(Adw.ApplicationWindow):
         self._header_search.set_hexpand(True)
         self._header_search.add_css_class("aex-header-search")
         self._header_search.connect("search-changed", self._on_header_search_changed)
+        self._header_search.connect("stop-search", self._on_header_stop_search)
         search_clamp.set_child(self._header_search)
         self._header_title_stack.add_named(search_clamp, "search")
 
@@ -395,12 +395,18 @@ class AEXPackWindow(Adw.ApplicationWindow):
         self._header_search.grab_focus()
 
     def _on_header_search_changed(self, entry: Gtk.SearchEntry) -> None:
+        if self._closing:
+            return
         query = entry.get_text()
         self._packages_view.set_search_query(query)
         if query.strip():
             self._packages_view.pop_detail()
             if self._current_page != "packages":
                 self.navigate_to("packages")
+
+    def _on_header_stop_search(self, entry: Gtk.SearchEntry) -> None:
+        if entry.get_text():
+            entry.set_text("")
 
     def _open_about_dialog(self) -> None:
         from aexpack.ui.helpers import esc
@@ -949,10 +955,7 @@ class AEXPackWindow(Adw.ApplicationWindow):
     def _refresh_history_view(self) -> None:
         stats = self._history_service.get_stats()
         entries = self._history_service.list_entries()
-        self._history_stats = stats
         self._history_view.update_history(stats, entries)
-        if self._current_page == "history":
-            self._sync_header_mode()
 
     def _on_clear_history(self) -> None:
         self._history_service.clear()

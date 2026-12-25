@@ -62,8 +62,20 @@ class TestPhase2Features(unittest.TestCase):
     def test_settings_and_monitor_threshold_check(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             cfg = SettingsService(config_path=Path(tmp) / "settings.json")
+            self.assertEqual(cfg.load().theme, "system")
+
+            for theme_val in ("system", "dark", "light"):
+                cfg.save(AEXPackSettings(theme=theme_val, language="id", notify_enabled=True, notify_threshold_mb=200, notify_interval_hours=12))
+                loaded = cfg.load()
+                self.assertEqual(loaded.theme, theme_val)
+
+            # Unknown legacy/corrupted theme values must safely fall back to native "system"
+            cfg.config_path.write_text('{"theme": "unknown-legacy"}', encoding="utf-8")
+            self.assertEqual(cfg.load().theme, "system")
+
             cfg.save(AEXPackSettings(language="id", notify_enabled=True, notify_threshold_mb=200, notify_interval_hours=12))
             loaded = cfg.load()
+            self.assertEqual(loaded.theme, "system")
             self.assertEqual(loaded.language, "id")
             self.assertEqual(loaded.notify_threshold_mb, 200)
             self.assertEqual(loaded.notify_interval_hours, 12)

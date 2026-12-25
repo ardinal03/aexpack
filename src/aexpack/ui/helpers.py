@@ -66,12 +66,12 @@ def _find_spinbutton(widget: Gtk.Widget) -> Optional[Gtk.SpinButton]:
     return None
 
 
-def _find_child_by_css_class(widget: Gtk.Widget, css_class: str) -> Optional[Gtk.Widget]:
-    if css_class in widget.get_css_classes():
+def _find_title_box(widget: Gtk.Widget) -> Optional[Gtk.Box]:
+    if isinstance(widget, Gtk.Box) and "title" in widget.get_css_classes():
         return widget
     child = widget.get_first_child()
     while child is not None:
-        found = _find_child_by_css_class(child, css_class)
+        found = _find_title_box(child)
         if found is not None:
             return found
         child = child.get_next_sibling()
@@ -92,7 +92,7 @@ def make_spin_row(
         row.set_adjustment(adjustment)
     row.set_width_chars(4)
     row.set_max_width_chars(6)
-    title_box = _find_child_by_css_class(row, "title")
+    title_box = _find_title_box(row)
     if title_box is not None:
         title_box.set_hexpand(True)
     sb = _find_spinbutton(row)

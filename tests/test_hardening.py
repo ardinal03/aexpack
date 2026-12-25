@@ -125,12 +125,19 @@ class TestHardening(unittest.TestCase):
         defined_classes = set(re.findall(r"\.(aex-[a-z0-9-]+)", css_text))
 
         cls_re = re.compile(r'add_css_class\(\s*"([^"]+)"\s*\)')
+        used_custom_classes: set[str] = set()
         for pyf in (repo_root / "src" / "aexpack" / "ui").rglob("*.py"):
             content = pyf.read_text(encoding="utf-8")
             for cls in cls_re.findall(content):
                 self.assertFalse(cls.startswith("aexpack-"), f"Orphan aexpack-* CSS class {cls!r} in {pyf}")
                 if cls.startswith("aex-"):
                     self.assertIn(cls, defined_classes, f"CSS class {cls!r} used in {pyf} not defined in style.css")
+                    used_custom_classes.add(cls)
+        # Also catch helper-returned aex-* class literals (e.g. backend_badge_class, icon classes)
+        for pyf in (repo_root / "src" / "aexpack" / "ui").rglob("*.py"):
+            used_custom_classes.update(re.findall(r'"(aex-[a-z0-9-]+)"', pyf.read_text(encoding="utf-8")))
+        unused = sorted(defined_classes - used_custom_classes)
+        self.assertEqual(unused, [], f"Unused custom CSS classes in style.css: {unused}")
 
     def test_helper_streams_live_log_events(self) -> None:
         emitted: list[dict] = []
@@ -249,51 +256,76 @@ app = Adw.Application(application_id="io.github.ardinal03.AEXPack.HardeningTest"
 errors = []
 
 def on_activate(a):
-    css_errors = []
-    prov = Gtk.CssProvider()
-    prov.connect("parsing-error", lambda _p, sec, err: css_errors.append(err.message))
-    prov.load_from_path("src/aexpack/ui/style.css")
-    assert not css_errors, f"CSS errors: {css_errors}"
+    try:
+        css_errors = []
+        prov = Gtk.CssProvider()
+        prov.connect("parsing-error", lambda _p, sec, err: css_errors.append(err.message))
+        prov.load_from_path("src/aexpack/ui/style.css")
+        assert not css_errors, f"CSS errors: {css_errors}"
 
-    win = AEXPackWindow(application=a, auto_scan=False)
-    win._on_scan_complete(report)
-    # Exercise PackageDetailPage across all 3 backends
-    for p in (pkg_snap, pkg_apt, pkg_fp):
-        win._packages_view.open_package(p)
-    # Exercise theme switching live
-    win._apply_theme("system")
-    win._apply_theme("dark")
-    win._history_view.update_history(
-        HistoryStats(1, 50_000_000, 1, 0, "2026-12-25T14:00:00"),
-        [HistoryEntry("2026-12-25T14:00:00", hostile, 1, 0, 50_000_000, [hostile], [])],
-    )
-    plan = win._safety.build_cleanup_plan([item], trash_user_data=True, simulate_apt=False)
-    _d = DryRunDialog(plan=plan, title=hostile, confirm_label="Clean", on_confirm=lambda *_: None)
-    _p = PreferencesDialog(AEXPackSettings(), False, lambda *_: None, lambda: None)
-    win._open_shortcuts_dialog()
-    win._open_about_dialog()
-    win._focus_package_search()
+        win = AEXPackWindow(application=a, auto_scan=False)
+        win._on_scan_complete(report)
+        # Exercise PackageDetailPage across all 3 backends & unified headerbar pop
+        for p in (pkg_snap, pkg_apt, pkg_fp):
+            win._open_package_from_overview(p)
+            assert win._header_title_stack.get_visible_child_name() == "detail"
+        win._on_detail_back_clicked()
+        assert win._header_title_stack.get_visible_child_name() == "search"
 
-    # Explicitly exercise pure-GTK4 Gtk.Snapshot on StorageBar & legend dots
-    bar = StorageBar(height=16)
-    bar.set_segments([BarSegment("Snap & APT", 100, "#38BDF8"), BarSegment("Other", 50, "#4F8CFF")])
-    snap = Gtk.Snapshot.new()
-    bar._track.do_snapshot(snap)
+        # Exercise all 3 native Ubuntu themes live (system, dark, light)
+        win._apply_theme("dark")
+        win._apply_theme("light")
+        win._apply_theme("system")
 
-    # Actually present window briefly, verify responsive min width, and quit on timer
-    win.present()
-    def finish():
-        try:
-            min_w, _, _, _ = win.measure(Gtk.Orientation.HORIZONTAL, -1)
-            if min_w > 820:
-                errors.append(f"Window min width too wide: {min_w}px")
-        except Exception as exc:
-            errors.append(str(exc))
-        finally:
-            win.close()
-            a.quit()
-        return False
-    GLib.timeout_add(250, finish)
+        # Exercise Packages view grid/list switcher and header search
+        win._packages_view._list_btn.set_active(True)
+        win._packages_view._grid_btn.set_active(True)
+        win._header_search.set_text("brave")
+        win._on_header_search_changed(win._header_search)
+        win._on_header_stop_search(win._header_search)
+
+        # Exercise Flatpak filter hide fallback when Flatpak packages disappear
+        if win._packages_view._flatpak_filter_btn is not None:
+            win._packages_view._flatpak_filter_btn.set_active(True)
+            no_fp_report = AuditReport(scanned_at=datetime.now(), packages=[pkg_snap, pkg_apt])
+            win._packages_view.update_report(no_fp_report)
+            assert win._packages_view._filter_mode == "all"
+        win._on_scan_complete(report)
+
+        win._history_view.update_history(
+            HistoryStats(1, 50_000_000, 1, 0, "2026-12-25T14:00:00"),
+            [HistoryEntry("2026-12-25T14:00:00", hostile, 1, 0, 50_000_000, [hostile], [])],
+        )
+        plan = win._safety.build_cleanup_plan([item], trash_user_data=True, simulate_apt=False)
+        _d = DryRunDialog(plan=plan, title=hostile, confirm_label="Clean", on_confirm=lambda *_: None)
+        _p = PreferencesDialog(AEXPackSettings(), False, lambda *_: None, lambda: None)
+        win._open_shortcuts_dialog()
+        win._open_about_dialog()
+        win._focus_package_search()
+
+        # Explicitly exercise pure-GTK4 Gtk.Snapshot on StorageBar & legend dots
+        bar = StorageBar(height=16)
+        bar.set_segments([BarSegment("Snap & APT", 100, "#38BDF8"), BarSegment("Other", 50, "#4F8CFF")])
+        snap = Gtk.Snapshot.new()
+        bar._track.do_snapshot(snap)
+
+        # Actually present window briefly, verify responsive min width, and quit on timer
+        win.present()
+        def finish():
+            try:
+                min_w, _, _, _ = win.measure(Gtk.Orientation.HORIZONTAL, -1)
+                if min_w > 820:
+                    errors.append(f"Window min width too wide: {min_w}px")
+            except Exception as exc:
+                errors.append(str(exc))
+            finally:
+                win.close()
+                a.quit()
+            return False
+        GLib.timeout_add(250, finish)
+    except Exception as exc:
+        errors.append(f"{type(exc).__name__}: {exc}")
+        a.quit()
 
 app.connect("activate", on_activate)
 rc = app.run([])

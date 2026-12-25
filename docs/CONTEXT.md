@@ -4,7 +4,7 @@
 
 **AEXPack** is a native GTK4 / Libadwaita **Local-First Package & Maintenance Deck** built specifically for **Ubuntu GNOME Wayland**, part of the **AEX Ecosystem** alongside **AEXDeck** and **AEXTube**.
 
-Existing graphical software centers (such as GNOME Software and Ubuntu App Center) focus on discovering and installing applications, while hiding the storage footprint and accumulated system debris left behind by **Snap**, **APT**, and **Flatpak** over time. AEXPack fills this gap with a cohesive **AEXDeck Dark-Slate Glass** interface to inspect installed packages, visualize per-package disk consumption, identify obsolete artifacts and orphaned data, perform safe cleanups with live `apt-get -s` simulation, track cleanup history, and manage updates or removals.
+Existing graphical software centers (such as GNOME Software and Ubuntu App Center) focus on discovering and installing applications, while hiding the storage footprint and accumulated system debris left behind by **Snap**, **APT**, and **Flatpak** over time. AEXPack fills this gap with a clean, **native Ubuntu / Libadwaita App Center-inspired** interface to inspect installed packages, visualize per-package disk consumption, identify obsolete artifacts and orphaned data, perform safe cleanups with live `apt-get -s` simulation, track cleanup history, and manage updates or removals.
 
 ---
 
@@ -31,7 +31,7 @@ On Ubuntu GNOME systems, users routinely experience unexplained disk usage growt
 2. **Deep Storage & Cleanup Audit**: Detect, explain, measure, and safely clean obsolete packages, caches, snapshots, orphaned data directories, unused runtimes, and old kernels.
 3. **Full Per-Package Breakdown**: GPU-rendered visual breakdown of active package size, obsolete revisions, user data (`~/snap` / `~/.var/app`), system data (`/var/snap`), and related bases/dependencies, with direct contextual actions.
 4. **Safe-by-Default Operations**: Dry-run previews with read-only `apt-get -s` reverse-dependency simulation, dual-layer critical system package protection, Trash-first deletion for orphaned user data, and live streaming command output.
-5. **AEX Ecosystem Identity & GNOME Wayland Native**: AEXDeck Dark-Slate Glass default theme (with *Follow GNOME System* option), zero Cairo dependency, zero-prompt startup, GNOME keyboard shortcuts, AppStream metadata, optional `systemd --user` storage monitoring, cleanup history/stats, Markdown/JSON report export, and 100%-covered English + Indonesian localization.
+5. **Native Ubuntu Wayland Experience**: Clean Libadwaita / Ubuntu Yaru theme (**Follow System** default with **Dark** and **Light** options, honoring the desktop accent color and native buttons/banners), zero Cairo dependency, zero-prompt startup, GNOME keyboard shortcuts, AppStream metadata, optional `systemd --user` storage monitoring, cleanup history/stats, Markdown/JSON report export, and 100%-covered English + Indonesian localization.
 
 ### Explicit Non-Goals
 - **Not an App Store**: No remote catalog browsing, store discovery, ratings/reviews, or searching for uninstalled packages to install.
@@ -79,10 +79,10 @@ On Ubuntu GNOME systems, users routinely experience unexplained disk usage growt
 
 ## 6. Information Architecture & UX
 
-Uses Libadwaita `AdwNavigationSplitView` with five views and a GNOME HIG Primary Menu (*Export Audit Report*, *Preferences*, *Keyboard Shortcuts*, *About AEXPack*):
+Uses Libadwaita `AdwNavigationSplitView` styled after Ubuntu App Center: a clean sidebar with uniform 1px Yaru outline icons (*Overview*, *Cleanup*, *Packages*, *Updates*, *History*) plus bottom utility rows (**Rescan** with inline relative scan status, and **Menu** opening *Export Audit Report*, *Preferences*, *Keyboard Shortcuts*, *About AEXPack*), paired with a flat top HeaderBar featuring a **global package SearchBar** (which switches cleanly into a unified Back + package title bar during Package Detail drill-down):
 
-1. **Overview**: Metric cards, System Disk Space (`/` & `/home`), segmented Package Storage Breakdown, Maintenance Highlights, System & Snap Health (`/dev/loop` mounts, refresh schedule, held/broken alerts), Top 5 Largest Packages, and `refresh.retain` control.
-2. **Cleanup & Storage**: Protected cache banner (zero-prompt startup), categorized checklist with folder-inspect & `Review` badges, Trash toggle, and dry-run confirmation.
-3. **Installed Packages**: Unified searchable, filterable (**All / Manual & Apps / Snap / APT / Flatpak / Has Obsolete Revisions / Unused**), and sortable list with drill-down **Package Detail Page** and post-uninstall orphan alert.
-4. **Updates**: Snap, APT, and Flatpak updates with APT refresh age, `Running` Snap warnings, and live streaming `ProgressDialog`.
-5. **History**: All-time reclaimed-space statistics and expandable per-run execution logs (`~/.local/share/aexpack/history.json`).
+1. **Overview**: Responsive `4×1` / `2×2` interactive KPI cards (with colored symbolic icons), side-by-side System Disk Space (`/` & `/home`) cards, segmented Package Storage Breakdown card, Top 6 Largest Packages 2-column card grid, Maintenance Highlights, System & Snap Health (`/dev/loop` mounts, refresh schedule, held/broken alerts), and Ubuntu-style `refresh.retain` stepper control.
+2. **Cleanup & Storage**: Native Ubuntu protected cache banner (zero-prompt startup), categorized checklist with folder-inspect & `Review` badges, Trash toggle, and dry-run confirmation.
+3. **Packages**: Dedicated underline category tab bar (**All / Apps / Snap / APT / Flatpak / Obsolete / Unused**) separated cleanly from the count, sort, and **Card Grid / Compact List** switcher bar, with unified single-headerbar **Package Detail Page** (4-column metadata strip + storage breakdown) and post-uninstall orphan alert.
+4. **Updates**: Summary card + Snap, APT, and Flatpak updates with APT refresh age, `Running` Snap warnings, and live streaming `ProgressDialog`.
+5. **History**: All-time reclaimed-space statistics cards and expandable per-run execution logs (`~/.local/share/aexpack/history.json`).

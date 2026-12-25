@@ -39,7 +39,7 @@
   <releases>
     <release version="1.0.0" date="2026-12-25">
       <description>
-        <p>Initial v1.0.0 release of AEXPack for Ubuntu GNOME Wayland with AEXDeck Dark-Slate Glass UI, Snap/APT/Flatpak maintenance, real apt-get -s dry-run simulation, cleanup history, optional systemd user timer notifications, and complete English + Indonesian localization.</p>
+        <p>Initial v1.0.0 release of AEXPack for Ubuntu GNOME Wayland with native GTK4/Libadwaita UI, Snap/APT/Flatpak maintenance, real apt-get -s dry-run simulation, cleanup history, optional systemd user timer notifications, and complete English + Indonesian localization.</p>
       </description>
     </release>
   </releases>

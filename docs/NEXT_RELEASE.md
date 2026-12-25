@@ -31,7 +31,7 @@ Every candidate item must satisfy all five rules before entering implementation:
 - Enables Ubuntu users to install and update **AEXPack** automatically via standard `sudo apt update && sudo apt upgrade` (and directly inside AEXPack's own **Updates** tab).
 
 ### 4. Real-World GNOME Wayland Screenshots & Showcase
-- Capture crisp high-DPI screenshots of Overview, Cleanup Audit, Package Detail, Updates, and History in both **AEXDeck Dark Slate** and **Follow GNOME System** modes.
+- Capture crisp high-DPI screenshots of Overview, Cleanup Audit, Packages (Card Grid & Detail), Updates, and History in both **Ubuntu Dark** and **Ubuntu Light** native modes.
 - Embed preview gallery in `README.md` (matching AEXDeck's showcase structure).
 
 ---
