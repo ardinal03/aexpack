@@ -1,0 +1,1025 @@
+# Indonesian translation for AEXPack (AEX Ecosystem).
+msgid ""
+msgstr ""
+"Project-Id-Version: aexpack 1.0.0\n"
+"Language: id\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid " (purge configs)"
+msgstr " (hapus konfigurasi)"
+
+msgid " (purge snapshot)"
+msgstr " (tanpa snapshot)"
+
+msgid " (+ protected cache unscanned)"
+msgstr " (+ cache terproteksi belum dipindai)"
+
+msgid "0 items selected (0 B)"
+msgstr "0 item dipilih (0 B)"
+
+msgid "APT"
+msgstr "APT"
+
+msgid "APT Upgrades"
+msgstr "Pembaruan APT"
+
+msgid "APT Unused Dependencies, Residual Configs, Cache & Old Kernels"
+msgstr "Dependensi Tak Terpakai, Residual Config, Cache & Kernel Lama APT"
+
+msgid "APT backend not detected on this system."
+msgstr "Backend APT tidak terdeteksi pada sistem ini."
+
+msgid "APT caches and dependencies are clean"
+msgstr "Cache dan dependensi APT sudah bersih"
+
+msgid "APT lists last refreshed: {when}"
+msgstr "Daftar APT terakhir disegarkan: {when}"
+
+msgid "APT removal will also remove {n} dependent package(s): {list}"
+msgstr "Penghapusan APT juga akan menghapus {n} paket dependensi: {list}"
+
+msgid "APT simulation blocked: would also remove protected '{pkg}' ({reason})"
+msgstr "Simulasi APT diblokir: akan ikut menghapus paket terproteksi '{pkg}' ({reason})"
+
+msgid "APT: Old Linux Kernels"
+msgstr "APT: Kernel Linux Lama"
+
+msgid "APT: Package Archive Cache"
+msgstr "APT: Cache Arsip Paket"
+
+msgid "APT: Residual Configs (rc)"
+msgstr "APT: Sisa Konfigurasi (rc)"
+
+msgid "APT: Unused Dependencies (autoremove)"
+msgstr "APT: Dependensi Tidak Terpakai (autoremove)"
+
+msgid "APT Installed"
+msgstr "APT Terpasang"
+
+msgid "APT Reclaimable"
+msgstr "APT Bisa Dibersihkan"
+
+msgid "About AEXPack"
+msgstr "Tentang AEXPack"
+
+msgid "Active"
+msgstr "Aktif"
+
+msgid "Active Package"
+msgstr "Paket Aktif"
+
+msgid "Active revision"
+msgstr "Revisi aktif"
+
+msgid "Active running Linux kernel ({rel})"
+msgstr "Kernel Linux yang sedang berjalan ({rel})"
+
+msgid "Additional Dependent Packages Affected"
+msgstr "Paket Dependensi Tambahan yang Terdampak"
+
+msgid "Administrator Actions (Single PolicyKit Prompt)"
+msgstr "Aksi Administrator (1x Prompt PolicyKit)"
+
+msgid "Administrator permission is required to measure /var/lib/snapd/cache"
+msgstr "Izin administrator diperlukan untuk mengukur /var/lib/snapd/cache"
+
+msgid "Alert when reclaimable Snap/APT/Flatpak space reaches this size"
+msgstr "Beri peringatan saat ruang Snap/APT/Flatpak yang bisa dibebaskan mencapai ukuran ini"
+
+msgid "All"
+msgstr "Semua"
+
+msgid "All installed Snap and APT packages are up to date"
+msgstr "Semua paket Snap dan APT sudah versi terbaru"
+
+msgid "All installed Snap and APT packages match the latest known versions. Click 'Refresh APT Lists' to check Ubuntu repositories."
+msgstr "Semua paket Snap dan APT sudah sesuai versi terbaru. Klik 'Segarkan Daftar APT' untuk memeriksa repositori Ubuntu."
+
+msgid "Also move ~/.var/app user data to Trash"
+msgstr "Juga pindahkan data pengguna ~/.var/app ke Sampah"
+
+msgid "Also move ~/snap data to Trash and skip automatic Snap snapshot"
+msgstr "Juga pindahkan data ~/snap ke Sampah dan lewati snapshot otomatis Snap"
+
+msgid "An operation is already in progress."
+msgstr "Operasi lain sedang berjalan."
+
+msgid "Applies to ~/snap and ~/.var/app orphaned folders"
+msgstr "Berlaku untuk folder yatim ~/snap dan ~/.var/app"
+
+msgid "Appearance & Language"
+msgstr "Tampilan & Bahasa"
+
+msgid "Apply"
+msgstr "Terapkan"
+
+msgid "Apply Changes"
+msgstr "Terapkan Perubahan"
+
+msgid "Applying Snap Retention Policy"
+msgstr "Menerapkan Kebijakan Retensi Snap"
+
+msgid "Archived user data snapshots managed by snapd"
+msgstr "Arsip snapshot data pengguna yang dikelola snapd"
+
+msgid "Attention"
+msgstr "Perhatian"
+
+msgid "Authentication cancelled by user."
+msgstr "Autentikasi dibatalkan oleh pengguna."
+
+msgid "Auto-installed packages no longer required by any installed package"
+msgstr "Paket otomatis yang tidak lagi dibutuhkan oleh paket terpasang mana pun"
+
+msgid "Available Updates (Snap & APT)"
+msgstr "Pembaruan Tersedia (Snap & APT)"
+
+msgid "Background Monitoring"
+msgstr "Pemantauan Latar Belakang"
+
+msgid "Background storage monitor disabled."
+msgstr "Pemantauan penyimpanan latar belakang dinonaktifkan."
+
+msgid "Background storage monitor enabled (every {h}h)."
+msgstr "Pemantauan penyimpanan latar belakang diaktifkan (setiap {h} jam)."
+
+msgid "Base Snap currently required by installed Snaps"
+msgstr "Base Snap yang sedang dibutuhkan oleh paket Snap terpasang"
+
+msgid "Base or content snaps with zero active consumers"
+msgstr "Paket base atau content snap yang tidak lagi dipakai aplikasi aktif mana pun"
+
+msgid "Base: {b}"
+msgstr "Base: {b}"
+
+msgid "Below threshold ({size} / {limit} MB)."
+msgstr "Di bawah ambang batas ({size} / {limit} MB)."
+
+msgid "Broken / Half-Configured APT Packages"
+msgstr "Paket APT Rusak / Setengah Terpasang"
+
+msgid "Cached Snap download blobs"
+msgstr "Berkas cache unduhan Snap"
+
+msgid "Cached Snap download blobs stored by snapd"
+msgstr "Berkas cache unduhan Snap yang disimpan oleh snapd"
+
+msgid "Cancel"
+msgstr "Batal"
+
+msgid "Cannot uninstall '{name}': would also remove protected '{pkg}' ({reason})"
+msgstr "Tidak dapat menghapus '{name}': akan ikut menghapus paket terproteksi '{pkg}' ({reason})"
+
+msgid "Channel: {c}"
+msgstr "Kanal: {c}"
+
+msgid "Check Interval (Hours)"
+msgstr "Interval Pengecekan (Jam)"
+
+msgid "Checking updates..."
+msgstr "Memeriksa pembaruan..."
+
+msgid "Clean /var/lib/snapd/cache"
+msgstr "Bersihkan /var/lib/snapd/cache"
+
+msgid "Clean APT .deb cache (/var/cache/apt/archives)"
+msgstr "Bersihkan cache .deb APT (/var/cache/apt/archives)"
+
+msgid "Clean Now"
+msgstr "Bersihkan Sekarang"
+
+msgid "Cleaning System Storage"
+msgstr "Membersihkan Penyimpanan Sistem"
+
+msgid "Cleanup & Storage"
+msgstr "Pembersihan & Penyimpanan"
+
+msgid "Cleanup & Storage Audit"
+msgstr "Audit Pembersihan & Penyimpanan"
+
+msgid "Cleanup History & Statistics"
+msgstr "Riwayat Pembersihan & Statistik"
+
+msgid "Clear History"
+msgstr "Hapus Riwayat"
+
+msgid "Clear Selection"
+msgstr "Hapus Pilihan"
+
+msgid "Click any package to inspect its full storage breakdown."
+msgstr "Klik paket mana saja untuk melihat rincian penyimpanannya."
+
+msgid "Close this Snap app before updating to avoid snapd busy errors"
+msgstr "Tutup aplikasi Snap ini sebelum memperbarui agar tidak terjadi error snapd sibuk"
+
+msgid "Combined footprint across active Snap/APT packages and detected reclaimable debris."
+msgstr "Gabungan penggunaan ruang dari paket aktif Snap/APT serta sisa penyimpanan yang bisa dibersihkan."
+
+msgid "Completed"
+msgstr "Selesai"
+
+msgid "Completed Actions"
+msgstr "Aksi Berhasil"
+
+msgid "Completed successfully — reclaimed {size}."
+msgstr "Selesai dengan sukses — membebaskan {size}."
+
+msgid "Completed successfully."
+msgstr "Selesai dengan sukses."
+
+msgid "Confirm Package Updates"
+msgstr "Konfirmasi Pembaruan Paket"
+
+msgid "Contains saved backup data — review before forgetting"
+msgstr "Berisi cadangan data tersimpan — tinjau sebelum dihapus"
+
+msgid "Controls how many old Snap revisions snapd retains on disk after upgrades (minimum 2)."
+msgstr "Mengatur jumlah revisi lama Snap yang disimpan snapd setelah pembaruan (minimal 2)."
+
+msgid "Core Snap infrastructure protected by AEXPack"
+msgstr "Infrastruktur inti Snap dilindungi oleh AEXPack"
+
+msgid "Could not send desktop notification."
+msgstr "Tidak dapat mengirim notifikasi desktop."
+
+msgid "Critical system package protected by AEXPack"
+msgstr "Paket sistem kritikal dilindungi oleh AEXPack"
+
+msgid "Delete user data: {path}"
+msgstr "Hapus data pengguna: {path}"
+
+msgid "Desktop Notifications"
+msgstr "Notifikasi Desktop"
+
+msgid "Desktop notifications are working properly."
+msgstr "Notifikasi desktop berfungsi dengan baik."
+
+msgid "Detected via read-only APT simulation before execution."
+msgstr "Terdeteksi melalui simulasi read-only APT sebelum eksekusi."
+
+msgid "Disabled revision (reclaimable)"
+msgstr "Revisi nonaktif (bisa dibebaskan)"
+
+msgid "Disabled revision {version} — inactive copy"
+msgstr "Revisi nonaktif {version} — salinan tidak aktif"
+
+msgid "Done"
+msgstr "Selesai"
+
+msgid "Downloaded .deb installer archives in /var/cache/apt/archives"
+msgstr "Berkas arsip .deb hasil unduhan di /var/cache/apt/archives"
+
+msgid "Dry-Run Summary"
+msgstr "Ringkasan Dry-Run"
+
+msgid "Enable Periodic Storage Check (systemd --user timer)"
+msgstr "Aktifkan Cek Penyimpanan Berkala (systemd --user timer)"
+
+msgid "Errors"
+msgstr "Galat"
+
+msgid "Estimated space to reclaim: {size}"
+msgstr "Perkiraan ruang dibebaskan: {size}"
+
+msgid "Everything is up to date"
+msgstr "Semua paket sudah terbaru"
+
+msgid "Executed cleanups, updates, and package removals will appear here with reclaimed-space stats."
+msgstr "Pembersihan, pembaruan, dan penghapusan paket yang dijalankan akan tercatat di sini beserta statistik ruang yang dibebaskan."
+
+msgid "Export Audit Report"
+msgstr "Ekspor Laporan Audit"
+
+msgid "Export Audit Report…"
+msgstr "Ekspor Laporan Audit…"
+
+msgid "Export failed: {err}"
+msgstr "Ekspor gagal: {err}"
+
+msgid "Exported audit report to {path}"
+msgstr "Laporan audit diekspor ke {path}"
+
+msgid "Failed to enable systemd user timer."
+msgstr "Gagal mengaktifkan timer systemd user."
+
+msgid "Finished with {failed} error(s) ({ok} succeeded)."
+msgstr "Selesai dengan {failed} galat ({ok} berhasil)."
+
+msgid "Flatpak"
+msgstr "Flatpak"
+
+msgid "Flatpak Installed"
+msgstr "Flatpak Terpasang"
+
+msgid "Flatpak Reclaimable"
+msgstr "Flatpak Bisa Dibersihkan"
+
+msgid "Flatpak Updates"
+msgstr "Pembaruan Flatpak"
+
+msgid "Flatpak runtimes no longer required by any installed application"
+msgstr "Runtime Flatpak yang tidak lagi dibutuhkan aplikasi terpasang mana pun"
+
+msgid "Flatpak: Orphaned User Data (~/.var/app)"
+msgstr "Flatpak: Sisa Data Pengguna (~/.var/app)"
+
+msgid "Flatpak: Unused Runtimes"
+msgstr "Flatpak: Runtime Tidak Terpakai"
+
+msgid "Forget Snap snapshot #{set_id}"
+msgstr "Hapus snapshot Snap #{set_id}"
+
+msgid "AEXPack Storage Monitor"
+msgstr "Pemantau Penyimpanan AEXPack"
+
+msgid "AEXPack: {size} Reclaimable Storage Detected"
+msgstr "AEXPack: Terdeteksi {size} Ruang Bisa Dibebaskan"
+
+msgid "General"
+msgstr "Umum"
+
+msgid "Has Obsolete Revisions"
+msgstr "Ada Revisi Usang"
+
+msgid "Held"
+msgstr "Ditahan"
+
+msgid "Held Packages (Updates Paused)"
+msgstr "Paket Ditahan (Pembaruan Dijeda)"
+
+msgid "History"
+msgstr "Riwayat"
+
+msgid "How often the systemd user timer runs in the background"
+msgstr "Seberapa sering timer systemd user berjalan di latar belakang"
+
+msgid "Inspect folder before cleaning"
+msgstr "Intip isi folder sebelum dibersihkan"
+
+msgid "Install: {r}"
+msgstr "Pemasangan: {r}"
+
+msgid "Installed Footprint"
+msgstr "Total Ukuran Terpasang"
+
+msgid "Installed Packages"
+msgstr "Paket Terpasang"
+
+msgid "Installed Revisions"
+msgstr "Revisi Terpasang"
+
+msgid "Installed package / active revision"
+msgstr "Paket terpasang / revisi aktif"
+
+msgid "Interface Language"
+msgstr "Bahasa Antarmuka"
+
+msgid "Itemized disk footprint for this package across active binaries, obsolete copies, and data."
+msgstr "Rincian penggunaan disk paket ini pada biner aktif, salinan usang, dan data."
+
+msgid "JSON Report (*.json)"
+msgstr "Laporan JSON (*.json)"
+
+msgid "Keyboard Shortcuts"
+msgstr "Pintasan Papan Ketik"
+
+msgid "Language updated — restart AEXPack to apply across all views."
+msgstr "Bahasa diperbarui — mulai ulang AEXPack agar diterapkan ke seluruh tampilan."
+
+msgid "Last scanned at {time}{warn}"
+msgstr "Terakhir dipindai pukul {time}{warn}"
+
+msgid "Leftover folders in your home directory from uninstalled Snaps"
+msgstr "Folder sisa di direktori home dari aplikasi Snap yang sudah dihapus"
+
+msgid "Leftover folders in ~/.var/app from uninstalled Flatpak apps"
+msgstr "Folder sisa di ~/.var/app dari aplikasi Flatpak yang sudah dihapus"
+
+msgid "Leftover system data from uninstalled Snap '{name}'"
+msgstr "Sisa data sistem dari Snap '{name}' yang sudah dihapus"
+
+msgid "Leftover system directories from uninstalled Snaps"
+msgstr "Direktori sistem sisa dari aplikasi Snap yang sudah dihapus"
+
+msgid "Leftover user data from uninstalled Flatpak '{name}'"
+msgstr "Sisa data pengguna dari Flatpak '{name}' yang sudah dihapus"
+
+msgid "Leftover user data from uninstalled Snap '{name}'"
+msgstr "Sisa data pengguna dari Snap '{name}' yang sudah dihapus"
+
+msgid "Low Space"
+msgstr "Ruang Menipis"
+
+msgid "Lowering to 2 minimizes obsolete revision disk usage"
+msgstr "Menurunkan ke 2 meminimalkan pemakaian disk dari revisi usang"
+
+msgid "Main Menu"
+msgstr "Menu Utama"
+
+msgid "Maintenance Highlights"
+msgstr "Sorotan Pemeliharaan"
+
+msgid "Maintenance Run"
+msgstr "Eksekusi Pemeliharaan"
+
+msgid "Maintenance Runs"
+msgstr "Jumlah Eksekusi"
+
+msgid "Maintenance history cleared."
+msgstr "Riwayat pemeliharaan dihapus."
+
+msgid "Manual / Apps"
+msgstr "Manual / Aplikasi"
+
+msgid "Markdown Report (*.md)"
+msgstr "Laporan Markdown (*.md)"
+
+msgid "Measure /var/lib/snapd/cache"
+msgstr "Ukur /var/lib/snapd/cache"
+
+msgid "Move orphaned user data to Trash by default"
+msgstr "Pindahkan data pengguna yatim ke Sampah secara default"
+
+msgid "Move orphaned ~/snap to Trash"
+msgstr "Pindahkan data user yatim ke Sampah"
+
+msgid "Move to Trash"
+msgstr "Pindahkan ke Sampah"
+
+msgid "Move user data to Trash: {path}"
+msgstr "Pindahkan data pengguna ke Sampah: {path}"
+
+msgid "Local-First Package and Maintenance Deck for Ubuntu GNOME Wayland (AEX Ecosystem — alongside AEXDeck and AEXTube)."
+msgstr "Deck Paket & Pemeliharaan Local-First untuk Ubuntu GNOME Wayland (Ekosistem AEX — bersama AEXDeck dan AEXTube)."
+
+msgid "Navigation"
+msgstr "Navigasi"
+
+msgid "No /var/snap directory found"
+msgstr "Direktori /var/snap tidak ditemukan"
+
+msgid "No Maintenance History Yet"
+msgstr "Belum Ada Riwayat Pemeliharaan"
+
+msgid "No Pending Updates"
+msgstr "Tidak Ada Pembaruan Tertunda"
+
+msgid "No broken, half-configured, or held packages detected"
+msgstr "Tidak ada paket rusak, setengah terpasang, atau ditahan"
+
+msgid "No disabled Snap revisions found"
+msgstr "Tidak ada revisi Snap nonaktif"
+
+msgid "No matching packages"
+msgstr "Tidak ada paket yang cocok"
+
+msgid "No obsolete Snap revisions, orphaned data, or unused APT packages were detected."
+msgstr "Tidak ditemukan revisi Snap usang, data yatim, atau paket APT yang tidak terpakai."
+
+msgid "No ~/snap directory found"
+msgstr "Direktori ~/snap tidak ditemukan"
+
+msgid "No ~/.var/app directory found"
+msgstr "Direktori ~/.var/app tidak ditemukan"
+
+msgid "Notification Threshold (MB)"
+msgstr "Ambang Batas Notifikasi (MB)"
+
+msgid "Obsolete Revisions"
+msgstr "Revisi Usang"
+
+msgid "Obsolete Revs"
+msgstr "Revisi Usang"
+
+msgid "Obsolete Snap Revisions"
+msgstr "Revisi Snap Usang"
+
+msgid "Old Linux kernel ({rel}) — active kernel is {running}"
+msgstr "Kernel Linux lama ({rel}) — kernel aktif adalah {running}"
+
+msgid "Old inactive Snap revisions retained after upgrades"
+msgstr "Revisi Snap lama nonaktif yang tertinggal setelah pembaruan"
+
+msgid "Open folder"
+msgstr "Buka folder"
+
+msgid "Opens dry-run preview before removing '{name}'"
+msgstr "Membuka pratinjau dry-run sebelum menghapus '{name}'"
+
+msgid "Optional lightweight systemd --user timer (zero root needed). Disabled by default."
+msgstr "Timer systemd --user ringan opsional (tanpa root). Nonaktif secara default."
+
+msgid "Overview"
+msgstr "Ringkasan"
+
+msgid "Package Actions"
+msgstr "Aksi Paket"
+
+msgid "Package Integrity"
+msgstr "Integritas Paket"
+
+msgid "Package Storage Breakdown"
+msgstr "Rincian Penyimpanan Paket"
+
+msgid "Partition {mount}"
+msgstr "Partisi {mount}"
+
+msgid "Pending Updates"
+msgstr "Pembaruan Tersedia"
+
+msgid "Permanent deletion"
+msgstr "Penghapusan permanen"
+
+msgid "Permanently delete"
+msgstr "Hapus permanen"
+
+msgid "Preferences"
+msgstr "Preferensi"
+
+msgid "Privileged helper exited with code {code}."
+msgstr "Helper administrator keluar dengan kode {code}."
+
+msgid "Privileged helper not found at /usr/libexec/aexpack-helper (or AEXPACK_DEV_MODE=1)."
+msgstr "Helper administrator tidak ditemukan di /usr/libexec/aexpack-helper (atau AEXPACK_DEV_MODE=1)."
+
+msgid "Protected"
+msgstr "Terproteksi"
+
+msgid "Protected Items Skipped"
+msgstr "Item Terproteksi Dilewati"
+
+msgid "Protected cache scan failed: {err}"
+msgstr "Pemindaian cache terproteksi gagal: {err}"
+
+msgid "Protected system cache (root permission required to measure size)"
+msgstr "Cache sistem terproteksi (butuh izin root untuk mengukur ukuran)"
+
+msgid "Protected system package"
+msgstr "Paket sistem terproteksi"
+
+msgid "Purge Configuration / Data on Uninstall"
+msgstr "Hapus Konfigurasi / Data saat Uninstall"
+
+msgid "Purge residual configs for {count} APT package(s)"
+msgstr "Bersihkan sisa konfigurasi untuk {count} paket APT"
+
+msgid "Recent Activity"
+msgstr "Aktivitas Terbaru"
+
+msgid "Reclaimable Snap/APT/Flatpak storage ({size}) exceeded your {limit} MB threshold. Open AEXPack to review and clean safely."
+msgstr "Ruang Snap/APT/Flatpak yang bisa dibebaskan ({size}) melebihi ambang {limit} MB. Buka AEXPack untuk meninjau dan membersihkan dengan aman."
+
+msgid "Reclaimable Space"
+msgstr "Ruang Bisa Dibebaskan"
+
+msgid "Reclaimable Space by Category"
+msgstr "Ruang Bisa Dibebaskan per Kategori"
+
+msgid "Recoverable via Trash"
+msgstr "Bisa dipulihkan lewat Sampah"
+
+msgid "Refresh APT Lists"
+msgstr "Segarkan Daftar APT"
+
+msgid "Refresh APT repository package lists (apt-get update)"
+msgstr "Segarkan daftar paket repositori APT (apt-get update)"
+
+msgid "Refresh {n} Snap package(s)"
+msgstr "Perbarui {n} paket Snap"
+
+msgid "Refreshing APT Package Lists"
+msgstr "Menyegarkan Daftar Paket APT"
+
+msgid "Related Bases & Dependencies"
+msgstr "Base & Dependensi Terkait"
+
+msgid "Remove"
+msgstr "Hapus"
+
+msgid "Remove All Obsolete"
+msgstr "Hapus Semua Usang"
+
+msgid "Remove Obsolete Revisions"
+msgstr "Hapus Revisi Usang"
+
+msgid "Remove disabled Snap revision {name} (rev {rev})"
+msgstr "Hapus revisi Snap nonaktif {name} (rev {rev})"
+
+msgid "Remove disabled revision {name} (rev {rev})"
+msgstr "Hapus revisi nonaktif {name} (rev {rev})"
+
+msgid "Remove system configuration files along with the package"
+msgstr "Hapus berkas konfigurasi sistem bersamaan dengan paket"
+
+msgid "Remove orphaned system data /var/snap/{name}"
+msgstr "Hapus sisa data sistem /var/snap/{name}"
+
+msgid "Remove unused Flatpak runtime '{name}'"
+msgstr "Hapus runtime Flatpak tak terpakai '{name}'"
+
+msgid "Remove unused Snap runtime/base '{name}'"
+msgstr "Hapus runtime/base Snap tak terpakai '{name}'"
+
+msgid "Remove {count} unused APT / old kernel package(s): {preview}"
+msgstr "Hapus {count} paket APT tak terpakai / kernel lama: {preview}"
+
+msgid "Removed APT packages that left behind system configuration files"
+msgstr "Paket APT yang sudah dihapus tetapi masih meninggalkan berkas konfigurasi"
+
+msgid "Removing Obsolete Revisions"
+msgstr "Menghapus Revisi Usang"
+
+msgid "Requires Admin"
+msgstr "Butuh Admin"
+
+msgid "Rescan System"
+msgstr "Pindai Ulang Sistem"
+
+msgid "Rescan system"
+msgstr "Pindai ulang sistem"
+
+msgid "Residual configuration files (status: rc) from removed package"
+msgstr "Berkas sisa konfigurasi (status: rc) dari paket yang sudah dihapus"
+
+msgid "Restart AEXPack"
+msgstr "Mulai Ulang AEXPack"
+
+msgid "Retained Revisions (system refresh.retain)"
+msgstr "Revisi Disimpan (system refresh.retain)"
+
+msgid "Review"
+msgstr "Tinjau"
+
+msgid "Review & Clean..."
+msgstr "Tinjau & Bersihkan..."
+
+msgid "Review Cleanup Plan"
+msgstr "Tinjau Rencana Pembersihan"
+
+msgid "Revision {rev} ({ver})"
+msgstr "Revisi {rev} ({ver})"
+
+msgid "Running"
+msgstr "Sedang Berjalan"
+
+msgid "Runs a lightweight headless check and sends a GNOME notification when reclaimable space exceeds the threshold"
+msgstr "Menjalankan pengecekan ringan di latar belakang dan mengirim notifikasi GNOME saat ruang sampah melebihi ambang batas"
+
+msgid "Runs apt-get update via PolicyKit to fetch latest APT metadata"
+msgstr "Menjalankan apt-get update via PolicyKit untuk mengambil metadata APT terbaru"
+
+msgid "Save Settings"
+msgstr "Simpan Pengaturan"
+
+msgid "Saved {date} ({kind}) — {size}"
+msgstr "Tersimpan {date} ({kind}) — {size}"
+
+msgid "Saves preferences and updates the systemd --user timer"
+msgstr "Menyimpan preferensi dan memperbarui timer systemd --user"
+
+msgid "Scan Protected Cache"
+msgstr "Pindai Cache Terproteksi"
+
+msgid "Scan failed: {err}"
+msgstr "Pemindaian gagal: {err}"
+
+msgid "Scanned /var/lib/snapd/cache: {size} ({count} files)"
+msgstr "Memindai /var/lib/snapd/cache: {size} ({count} berkas)"
+
+msgid "Scanning..."
+msgstr "Memindai..."
+
+msgid "Search Installed Packages"
+msgstr "Cari Paket Terpasang"
+
+msgid "Search installed Snap & APT packages..."
+msgstr "Cari paket Snap, APT & Flatpak terpasang..."
+
+msgid "Select Safe"
+msgstr "Pilih Aman"
+
+msgid "Send Test Notification"
+msgstr "Kirim Notifikasi Uji"
+
+msgid "Set Snap system refresh.retain={n}"
+msgstr "Atur system refresh.retain Snap={n}"
+
+msgid "Show all matching packages"
+msgstr "Tampilkan semua paket yang cocok"
+
+msgid "Showing {shown} of {total}"
+msgstr "Menampilkan {shown} dari {total}"
+
+msgid "Snap"
+msgstr "Snap"
+
+msgid "Snap & APT"
+msgstr "Snap & APT"
+
+msgid "Snap Active & Data"
+msgstr "Snap Aktif & Data"
+
+msgid "Snap Loop Mounts & Refresh Schedule"
+msgstr "Loop Mount & Jadwal Refresh Snap"
+
+msgid "Snap Reclaimable"
+msgstr "Snap Bisa Dibersihkan"
+
+msgid "Snap Refreshes"
+msgstr "Pembaruan Snap"
+
+msgid "Snap Retention Policy"
+msgstr "Kebijakan Retensi Snap"
+
+msgid "Snap Snapshots, Cache & Orphaned Data"
+msgstr "Snapshot, Cache & Data Yatim Snap"
+
+msgid "Snap backend not detected on this system."
+msgstr "Backend Snap tidak terdeteksi pada sistem ini."
+
+msgid "Snap system kernel package"
+msgstr "Paket kernel sistem Snap"
+
+msgid "Snap: Disabled / Obsolete Revisions"
+msgstr "Snap: Revisi Nonaktif / Usang"
+
+msgid "Snap: Orphaned System Data (/var/snap)"
+msgstr "Snap: Sisa Data Sistem (/var/snap)"
+
+msgid "Snap: Orphaned User Data (~/snap)"
+msgstr "Snap: Sisa Data Pengguna (~/snap)"
+
+msgid "Snap: Saved Snapshots"
+msgstr "Snap: Snapshot Tersimpan"
+
+msgid "Snap: System Cache (/var/lib/snapd/cache)"
+msgstr "Snap: Cache Sistem (/var/lib/snapd/cache)"
+
+msgid "Snap: Unused Base & Runtime Snaps"
+msgstr "Snap: Base & Runtime Tidak Terpakai"
+
+msgid "Snapshot #{set_id}: {snaps}"
+msgstr "Snapshot #{set_id}: {snaps}"
+
+msgid "Sort: Largest"
+msgstr "Urut: Terbesar"
+
+msgid "Sort: Name"
+msgstr "Urut: Nama"
+
+msgid "Sort: Reclaimable"
+msgstr "Urut: Bisa Dibersihkan"
+
+msgid "Step {step} of {total} — running..."
+msgstr "Langkah {step} dari {total} — sedang berjalan..."
+
+msgid "Storage Breakdown"
+msgstr "Rincian Penyimpanan"
+
+msgid "Superseded kernels (active running and newest kernels are always kept)"
+msgstr "Kernel lama yang sudah tergantikan (kernel aktif dan terbaru selalu dipertahankan)"
+
+msgid "System & Snap Health"
+msgstr "Kesehatan Sistem & Snap"
+
+msgid "System Data"
+msgstr "Data Sistem"
+
+msgid "System Data (/var/snap)"
+msgstr "Data Sistem (/var/snap)"
+
+msgid "System Disk Space"
+msgstr "Ruang Disk Sistem"
+
+msgid "System Storage is Clean"
+msgstr "Penyimpanan Sistem Sudah Bersih"
+
+msgid "Test notification sent."
+msgstr "Notifikasi uji terkirim."
+
+msgid "Theme applies immediately; restart AEXPack after changing language."
+msgstr "Tema langsung berlaku; mulai ulang AEXPack setelah mengganti bahasa."
+
+msgid "These items are protected by AEXPack's safety engine and will not be modified."
+msgstr "Item ini dilindungi oleh mesin keamanan AEXPack dan tidak akan diubah."
+
+msgid "Running Snap — close before updating or uninstalling"
+msgstr "Snap sedang berjalan — tutup sebelum memperbarui atau menghapus"
+
+msgid "Top 5 Largest Installed Packages"
+msgstr "5 Paket Terpasang Terbesar"
+
+msgid "Total Reclaimed (All-Time)"
+msgstr "Total Dibebaskan (Sepanjang Waktu)"
+
+msgid "Total footprint: {s}"
+msgstr "Total ukuran: {s}"
+
+msgid "Trash"
+msgstr "Sampah"
+
+msgid "Try adjusting your search query or filter."
+msgstr "Coba ubah kata kunci pencarian atau filter."
+
+msgid "Uninstall"
+msgstr "Hapus"
+
+msgid "Uninstall APT package '{name}'{purge}"
+msgstr "Hapus paket APT '{name}'{purge}"
+
+msgid "Uninstall Flatpak '{name}'"
+msgstr "Hapus Flatpak '{name}'"
+
+msgid "Uninstall Package"
+msgstr "Hapus Paket"
+
+msgid "Uninstall Snap '{name}'{purge}"
+msgstr "Hapus Snap '{name}'{purge}"
+
+msgid "Uninstall left {n} newly orphaned item(s) ({size})"
+msgstr "Penghapusan menyisakan {n} item yatim baru ({size})"
+
+msgid "Uninstall {name}"
+msgstr "Hapus {name}"
+
+msgid "Uninstall..."
+msgstr "Hapus..."
+
+msgid "Uninstalling '{name}' will also remove {n} dependent package(s): {list}"
+msgstr "Menghapus '{name}' juga akan menghapus {n} paket dependensi: {list}"
+
+msgid "Uninstalling {name}"
+msgstr "Menghapus {name}"
+
+msgid "Unknown"
+msgstr "Tidak diketahui"
+
+msgid "Unselected by default — review before removing"
+msgstr "Tidak dicentang default — tinjau sebelum menghapus"
+
+msgid "Unused"
+msgstr "Tak Terpakai"
+
+msgid "Unused / Orphaned"
+msgstr "Tidak Terpakai / Yatim"
+
+msgid "Unused Flatpak runtime ({scope})"
+msgstr "Runtime Flatpak tak terpakai ({scope})"
+
+msgid "Unused auto-installed dependency"
+msgstr "Dependensi otomatis tak terpakai"
+
+msgid "Unused {role} — no active Snap depends on it"
+msgstr "{role} tak terpakai — tidak ada Snap aktif yang bergantung padanya"
+
+msgid "Update"
+msgstr "Perbarui"
+
+msgid "Update All"
+msgstr "Perbarui Semua"
+
+msgid "Update Available"
+msgstr "Pembaruan Tersedia"
+
+msgid "Update Now"
+msgstr "Perbarui Sekarang"
+
+msgid "Update Snap Retention Policy"
+msgstr "Perbarui Kebijakan Retensi Snap"
+
+msgid "Update {n} Flatpak package(s)"
+msgstr "Perbarui {n} paket Flatpak"
+
+msgid "Updates"
+msgstr "Pembaruan"
+
+msgid "Updating Packages"
+msgstr "Memperbarui Paket"
+
+msgid "Upgrade {n} APT package(s)"
+msgstr "Tingkatkan {n} paket APT"
+
+msgid "User Data"
+msgstr "Data Pengguna"
+
+msgid "User Data (~/snap)"
+msgstr "Data Pengguna (~/snap)"
+
+msgid "User Data (~/.var/app)"
+msgstr "Data Pengguna (~/.var/app)"
+
+msgid "User-Space Actions (No Password Needed)"
+msgstr "Aksi Ruang Pengguna (Tanpa Password)"
+
+msgid "Verify GNOME notification delivery right now"
+msgstr "Verifikasi pengiriman notifikasi GNOME sekarang"
+
+msgid "Version: {v}"
+msgstr "Versi: {v}"
+
+msgid "Visual Theme"
+msgstr "Tema Visual"
+
+msgid "View in Cleanup"
+msgstr "Lihat di Pembersihan"
+
+msgid "Wait for scan to finish before exporting."
+msgstr "Tunggu pemindaian selesai sebelum mengekspor."
+
+msgid "Waiting for authentication..."
+msgstr "Menunggu autentikasi..."
+
+msgid "Working..."
+msgstr "Sedang memproses..."
+
+msgid "Wrote systemd user unit files (systemctl not found)."
+msgstr "Berkas unit systemd user ditulis (systemctl tidak ditemukan)."
+
+msgid "auto"
+msgstr "otomatis"
+
+msgid "base snap"
+msgstr "base snap"
+
+msgid "just now"
+msgstr "baru saja"
+
+msgid "manual"
+msgstr "manual"
+
+msgid "partial size; root required for full scan"
+msgstr "ukuran parsial; butuh root untuk pemindaian penuh"
+
+msgid "partial — contains root-only subdirs"
+msgstr "parsial — berisi subdirektori khusus root"
+
+msgid "pkexec is not installed; cannot perform privileged operations."
+msgstr "pkexec tidak terpasang; tidak dapat menjalankan operasi administrator."
+
+msgid "python3-apt is not available on this system."
+msgstr "python3-apt tidak tersedia pada sistem ini."
+
+msgid "runtime/content snap"
+msgstr "runtime/content snap"
+
+msgid "snapd socket is not available on this system."
+msgstr "Socket snapd tidak tersedia pada sistem ini."
+
+msgid "{count} action(s) planned"
+msgstr "{count} aksi direncanakan"
+
+msgid "{count} cached .deb package files"
+msgstr "{count} berkas cache paket .deb"
+
+msgid "{count} cached file(s) in /var/lib/snapd/cache"
+msgstr "{count} berkas cache di /var/lib/snapd/cache"
+
+msgid "{count} disabled revision(s) on disk"
+msgstr "{count} revisi nonaktif di disk"
+
+msgid "{count} disabled revision(s) — {size} reclaimable"
+msgstr "{count} revisi nonaktif — {size} bisa dibebaskan"
+
+msgid "{count} item(s) selected ({size})"
+msgstr "{count} item dipilih ({size})"
+
+msgid "{count} item(s) · {size} — {desc}"
+msgstr "{count} item · {size} — {desc}"
+
+msgid "{count} item(s) — {size} reclaimable"
+msgstr "{count} item — {size} bisa dibebaskan"
+
+msgid "{count} item(s) — {size}{note}"
+msgstr "{count} item — {size}{note}"
+
+msgid "{count} update(s) available ({size} download)"
+msgstr "{count} pembaruan tersedia (unduhan {size})"
+
+msgid "{count} update(s) ready to install"
+msgstr "{count} pembaruan siap dipasang"
+
+msgid "{d}d ago"
+msgstr "{d} hari lalu"
+
+msgid "{free} free of {total} ({used} used — {pct}%)"
+msgstr "{free} kosong dari {total} ({used} terpakai — {pct}%)"
+
+msgid "{h}h ago"
+msgstr "{h} jam lalu"
+
+msgid "{m}m ago"
+msgstr "{m} menit lalu"
+
+msgid "{mounts} active /dev/loop mounts · Last refresh: {last} · Next: {nxt}"
+msgstr "{mounts} mount /dev/loop aktif · Refresh terakhir: {last} · Berikutnya: {nxt}"
+
+msgid "{n} obsolete revision(s) ({sz}) · {rest}"
+msgstr "{n} revisi usang ({sz}) · {rest}"
+
+msgid "{ok} succeeded"
+msgstr "{ok} berhasil"
+
+msgid "{ok} succeeded, {err} failed"
+msgstr "{ok} berhasil, {err} gagal"

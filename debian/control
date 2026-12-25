@@ -1,0 +1,19 @@
+Source: aexpack
+Section: admin
+Priority: optional
+Maintainer: ardinal03 <ardinal.arif.s@gmail.com>
+Homepage: https://github.com/ardinal03/aexpack
+Build-Depends: debhelper-compat (= 13), dh-python, python3-all, python3-setuptools
+Standards-Version: 4.6.2
+Rules-Requires-Root: no
+
+Package: aexpack
+Architecture: all
+Depends: ${python3:Depends}, ${misc:Depends}, python3-gi, gir1.2-gtk-4.0, gir1.2-adw-1, python3-apt, policykit-1 | pkexec
+Description: AEXPack — Local-First Package & Maintenance Deck for Ubuntu GNOME
+ A native GTK4/Libadwaita installed package and maintenance deck for Ubuntu
+ GNOME Wayland (part of the AEX Ecosystem alongside AEXDeck and AEXTube).
+ Inspects Snap, APT, and optional Flatpak packages, visualizes disk usage,
+ detects obsolete revisions, caches, snapshots, orphaned data, unused
+ dependencies, residual configs, and old kernels, and cleans them safely
+ with read-only APT simulation and dry-run previews.

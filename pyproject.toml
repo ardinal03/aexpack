@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aexpack"
+version = "1.0.0"
+description = "AEXPack — Local-First Package & Maintenance Deck for Ubuntu GNOME Wayland"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+authors = [{name = "ardinal03", email = "ardinal.arif.s@gmail.com"}]
+
+[project.urls]
+Homepage = "https://github.com/ardinal03/aexpack"
+Repository = "https://github.com/ardinal03/aexpack"
+
+[project.scripts]
+aexpack = "aexpack.main:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

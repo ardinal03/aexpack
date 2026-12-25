@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.ardinal03.AEXPack</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>AEXPack</name>
+  <summary>Local-first package and maintenance deck for Ubuntu GNOME Wayland</summary>
+  <developer id="io.github.ardinal03">
+    <name>ardinal03</name>
+  </developer>
+  <url type="homepage">https://github.com/ardinal03/aexpack</url>
+  <description>
+    <p>
+      AEXPack is a native GTK4 and Libadwaita installed package and maintenance
+      deck for Ubuntu GNOME Wayland, part of the AEX Ecosystem alongside AEXDeck
+      and AEXTube.
+    </p>
+    <p>
+      It visualizes per-package disk usage across active packages, disabled Snap
+      revisions, Snap snapshots, orphaned user and system data directories,
+      unused base and runtime snaps, APT autoremove candidates, residual
+      configurations, cached .deb archives, old Linux kernels, and optional
+      Flatpak runtimes, cleaning them safely with read-only APT simulation and
+      dry-run previews.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.ardinal03.AEXPack.desktop</launchable>
+  <provides>
+    <binary>aexpack</binary>
+  </provides>
+  <requires>
+    <display_length compare="ge">768</display_length>
+  </requires>
+  <recommends>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </recommends>
+  <content_rating type="oars-1.1" />
+  <releases>
+    <release version="1.0.0" date="2026-12-25">
+      <description>
+        <p>Initial v1.0.0 release of AEXPack for Ubuntu GNOME Wayland with AEXDeck Dark-Slate Glass UI, Snap/APT/Flatpak maintenance, real apt-get -s dry-run simulation, cleanup history, optional systemd user timer notifications, and complete English + Indonesian localization.</p>
+      </description>
+    </release>
+  </releases>
+</component>

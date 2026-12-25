@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC
+ "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>AEX Ecosystem (ardinal03)</vendor>
+  <vendor_url>https://github.com/ardinal03/aexpack</vendor_url>
+
+  <action id="io.github.ardinal03.AEXPack.helper">
+    <description>Run AEXPack privileged package maintenance helper</description>
+    <message>Authentication is required to inspect protected caches, clean obsolete packages, or modify Snap, APT, and Flatpak packages in AEXPack.</message>
+    <icon_name>io.github.ardinal03.AEXPack</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/aexpack-helper</annotate>
+    <annotate key="org.freedesktop.policykit.exec.allow_gui">false</annotate>
+  </action>
+</policyconfig>

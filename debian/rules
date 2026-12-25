@@ -1,0 +1,14 @@
+#!/usr/bin/make -f
+export PYBUILD_NAME=aexpack
+
+%:
+	dh $@ --with python3 --buildsystem=pybuild
+
+override_dh_auto_install:
+	dh_auto_install
+	install -D -m 0755 src/aexpack/helper/aexpack_helper.py debian/aexpack/usr/libexec/aexpack-helper
+	install -D -m 0644 data/io.github.ardinal03.AEXPack.desktop.in debian/aexpack/usr/share/applications/io.github.ardinal03.AEXPack.desktop
+	install -D -m 0644 data/io.github.ardinal03.AEXPack.metainfo.xml debian/aexpack/usr/share/metainfo/io.github.ardinal03.AEXPack.metainfo.xml
+	install -D -m 0644 data/io.github.ardinal03.AEXPack.policy.in debian/aexpack/usr/share/polkit-1/actions/io.github.ardinal03.AEXPack.policy
+	install -D -m 0644 data/icons/io.github.ardinal03.AEXPack.svg debian/aexpack/usr/share/icons/hicolor/scalable/apps/io.github.ardinal03.AEXPack.svg
+	python3 scripts/compile-po.py debian/aexpack/usr/share/locale

@@ -1,0 +1,174 @@
+/* AEXPack — AEXDeck Dark-Slate Glass Design System for GTK4 / Libadwaita */
+
+/* ---- Unified AEX Ecosystem Dark-Slate Glass Theme (default) ---- */
+window.aex-dark-slate {
+    background-color: #0D1017;
+    background-image: radial-gradient(circle at 18% 0%, rgba(79, 140, 255, 0.09), transparent 46%);
+    color: #F1F5F9;
+}
+
+window.aex-dark-slate .navigation-sidebar,
+window.aex-dark-slate .sidebar-pane {
+    background-color: #111622;
+}
+
+window.aex-dark-slate .navigation-sidebar row:selected {
+    background-color: rgba(79, 140, 255, 0.18);
+    color: #82B6FF;
+}
+
+window.aex-dark-slate headerbar {
+    background-color: rgba(17, 22, 34, 0.92);
+    border-bottom: 1px solid #1F2A3E;
+    box-shadow: none;
+}
+
+window.aex-dark-slate .card,
+window.aex-dark-slate .boxed-list {
+    background-color: rgba(21, 26, 36, 0.88);
+    border: 1px solid #1F2A3E;
+    box-shadow: inset 0 1px 0 rgba(241, 245, 249, 0.05);
+}
+
+window.aex-dark-slate .boxed-list > row {
+    background-color: transparent;
+}
+
+window.aex-dark-slate .boxed-list > row:not(:last-child) {
+    border-bottom: 1px solid rgba(31, 42, 62, 0.7);
+}
+
+window.aex-dark-slate .aex-bottom-bar {
+    background-color: #111622;
+    border-top: 1px solid #1F2A3E;
+}
+
+window.aex-dark-slate button.suggested-action {
+    background-image: linear-gradient(135deg, #38BDF8, #4F8CFF);
+    color: #0B1120;
+    font-weight: 700;
+}
+
+window.aex-dark-slate button.destructive-action {
+    background-color: #EF4444;
+    color: #FFFFFF;
+    font-weight: 700;
+}
+
+window.aex-dark-slate progressbar > trough {
+    background-color: #1D2433;
+    border-radius: 999px;
+}
+
+window.aex-dark-slate progressbar > trough > progress {
+    background-image: linear-gradient(90deg, #38BDF8, #4F8CFF);
+    border-radius: 999px;
+}
+
+/* Dark-Slate vibrant semantic colors */
+window.aex-dark-slate .aex-metric-value {
+    color: #82B6FF;
+}
+
+window.aex-dark-slate .aex-badge-snap {
+    background-color: rgba(56, 189, 248, 0.16);
+    color: #38BDF8;
+}
+
+window.aex-dark-slate .aex-badge-apt {
+    background-color: rgba(79, 140, 255, 0.18);
+    color: #82B6FF;
+}
+
+window.aex-dark-slate .aex-badge-flatpak {
+    background-color: rgba(16, 185, 129, 0.16);
+    color: #34D399;
+}
+
+window.aex-dark-slate .aex-badge-warn {
+    background-color: rgba(245, 158, 11, 0.18);
+    color: #FBBF24;
+}
+
+window.aex-dark-slate .aex-badge-danger {
+    background-color: rgba(239, 68, 68, 0.18);
+    color: #F87171;
+}
+
+window.aex-dark-slate .aex-badge-protected {
+    background-color: rgba(148, 163, 184, 0.16);
+    color: #94A3B8;
+}
+
+/* ---- Light / Follow-System High-Contrast Semantic Badges & Typography ---- */
+.aex-badge {
+    border-radius: 999px;
+    padding: 2px 9px;
+    font-size: 0.76em;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.aex-badge-snap {
+    background-color: rgba(2, 132, 199, 0.14);
+    color: #0369A1;
+}
+
+.aex-badge-apt {
+    background-color: rgba(37, 99, 235, 0.14);
+    color: #1D4ED8;
+}
+
+.aex-badge-flatpak {
+    background-color: rgba(5, 150, 105, 0.14);
+    color: #047857;
+}
+
+.aex-badge-warn {
+    background-color: rgba(217, 119, 6, 0.15);
+    color: #B45309;
+}
+
+.aex-badge-danger {
+    background-color: rgba(220, 38, 38, 0.15);
+    color: #B91C1C;
+}
+
+.aex-badge-protected {
+    background-color: rgba(71, 85, 105, 0.14);
+    color: #475569;
+}
+
+.aex-metric-card {
+    padding: 14px 16px;
+    border-radius: 14px;
+}
+
+.aex-metric-value {
+    font-family: "Ubuntu Mono", monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 1.55em;
+    font-weight: 800;
+    color: #1D4ED8;
+}
+
+.aex-metric-label {
+    font-size: 0.84em;
+    opacity: 0.80;
+}
+
+.aex-metric-sub {
+    font-size: 0.76em;
+    opacity: 0.65;
+}
+
+.aex-mono {
+    font-family: "Ubuntu Mono", monospace;
+    font-variant-numeric: tabular-nums;
+}
+
+.aex-bottom-bar {
+    padding: 12px 18px;
+    border-top: 1px solid alpha(currentColor, 0.12);
+    background-color: @headerbar_bg_color;
+}

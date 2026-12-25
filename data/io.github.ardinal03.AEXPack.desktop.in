@@ -1,0 +1,12 @@
+[Desktop Entry]
+Name=AEXPack
+GenericName=Package & Maintenance Deck
+Comment=Local-first Snap, APT, and Flatpak storage & maintenance manager for Ubuntu GNOME Wayland
+Exec=aexpack
+Icon=io.github.ardinal03.AEXPack
+Terminal=false
+Type=Application
+Categories=System;Settings;PackageManager;GTK;
+Keywords=aex;aexpack;snap;apt;flatpak;package;cleanup;storage;gnome;wayland;
+StartupNotify=true
+StartupWMClass=io.github.ardinal03.AEXPack
