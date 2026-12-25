@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime
 import os
 import sys
 import threading
@@ -12,7 +13,7 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, Gio, GLib, Gtk
+from gi.repository import Adw, Gio, GLib, Gtk, Pango
 
 from aexpack import APP_ID, APP_NAME, APP_VERSION
 from aexpack.i18n import _
@@ -28,7 +29,7 @@ from aexpack.models import (
 )
 from aexpack.services.audit_service import AuditService
 from aexpack.services.export_service import write_report
-from aexpack.services.history_service import HistoryService
+from aexpack.services.history_service import HistoryService, HistoryStats
 from aexpack.services.monitor_service import MonitorService, send_desktop_notification
 from aexpack.services.privileged_client import PrivilegedClient
 from aexpack.services.safety_engine import SafetyEngine
@@ -62,6 +63,13 @@ class AEXPackWindow(Adw.ApplicationWindow):
             audit_service=self._audit_service,
         )
         self._report: Optional[AuditReport] = None
+        self._history_stats: Optional[HistoryStats] = None
+        self._current_page = "overview"
+        self._active_detail_pkg: Optional[PackageRecord] = None
+        self._last_scan_at: Optional[datetime] = None
+        self._last_scan_failed = False
+        self._status_timer_id: int = 0
+        self._style_dark_handler_id: int = 0
         self._closing = False
         self._scan_running = False
         self._scan_queued = False
@@ -74,64 +82,118 @@ class AEXPackWindow(Adw.ApplicationWindow):
         self.set_content(self._toast_overlay)
 
         self._split = Adw.NavigationSplitView()
-        self._split.set_min_sidebar_width(200)
-        self._split.set_max_sidebar_width(260)
+        self._split.set_min_sidebar_width(210)
+        self._split.set_max_sidebar_width(236)
         self._toast_overlay.set_child(self._split)
-
-        bp = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 760sp"))
-        bp.add_setter(self._split, "collapsed", True)
-        self.add_breakpoint(bp)
 
         # Sidebar
         sidebar_toolbar = Adw.ToolbarView()
+        sidebar_toolbar.set_top_bar_style(Adw.ToolbarStyle.FLAT)
         sidebar_header = Adw.HeaderBar()
-        sidebar_header.set_title_widget(Adw.WindowTitle(title=APP_NAME, subtitle=_("Snap & APT")))
+        sidebar_header.set_centering_policy(Adw.CenteringPolicy.LOOSE)
+        sidebar_header.set_title_widget(Adw.WindowTitle(title=APP_NAME))
         sidebar_toolbar.add_top_bar(sidebar_header)
 
         self._sidebar_list = Gtk.ListBox()
         self._sidebar_list.add_css_class("navigation-sidebar")
         self._sidebar_list.set_selection_mode(Gtk.SelectionMode.SINGLE)
         self._sidebar_rows: dict[str, Gtk.ListBoxRow] = {}
+        self._sidebar_badges: dict[str, Gtk.Label] = {}
 
         nav_items = [
-            ("overview", _("Overview"), "view-grid-symbolic"),
-            ("cleanup", _("Cleanup & Storage"), "user-trash-symbolic"),
-            ("packages", _("Installed Packages"), "system-software-install-symbolic"),
-            ("updates", _("Updates"), "software-update-available-symbolic"),
-            ("history", _("History"), "document-open-recent-symbolic"),
+            ("overview", _("Overview"), "go-home-symbolic", False),
+            ("cleanup", _("Cleanup"), "user-trash-symbolic", True),
+            ("packages", _("Packages"), "package-x-generic-symbolic", False),
+            ("updates", _("Updates"), "software-updates-symbolic", True),
+            ("history", _("History"), "document-open-recent-symbolic", False),
         ]
-        for key, title, icon in nav_items:
+        for key, title, icon, has_counter in nav_items:
             row = Gtk.ListBoxRow()
             row._page_key = key  # type: ignore[attr-defined]
-            box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-            box.set_margin_top(10)
-            box.set_margin_bottom(10)
-            box.set_margin_start(10)
-            box.set_margin_end(10)
-            box.append(Gtk.Image.new_from_icon_name(icon))
+            row.add_css_class("aex-sidebar-row")
+            box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+            box.set_margin_top(6)
+            box.set_margin_bottom(6)
+            box.set_margin_start(4)
+            box.set_margin_end(4)
+
+            icon_img = Gtk.Image.new_from_icon_name(icon)
+            icon_img.set_pixel_size(16)
+            icon_img.add_css_class("aex-sidebar-icon")
+            box.append(icon_img)
+
             lbl = Gtk.Label(label=title)
             lbl.set_xalign(0)
+            lbl.set_hexpand(True)
+            lbl.set_ellipsize(Pango.EllipsizeMode.END)
+            lbl.add_css_class("aex-sidebar-label")
             box.append(lbl)
+
+            if has_counter:
+                counter = Gtk.Label(label="")
+                counter.set_valign(Gtk.Align.CENTER)
+                counter.set_visible(False)
+                counter.add_css_class("aex-nav-count")
+                box.append(counter)
+                self._sidebar_badges[key] = counter
+
             row.set_child(box)
             self._sidebar_list.append(row)
             self._sidebar_rows[key] = row
 
         self._sidebar_list.connect("row-selected", self._on_sidebar_selected)
-        sidebar_toolbar.set_content(self._sidebar_list)
-        self._split.set_sidebar(Adw.NavigationPage(child=sidebar_toolbar, title=APP_NAME))
 
-        # Main content area
-        content_toolbar = Adw.ToolbarView()
-        content_header = Adw.HeaderBar()
-        self._content_title = Adw.WindowTitle(title=_("Overview"))
-        content_header.set_title_widget(self._content_title)
+        sidebar_scroll = Gtk.ScrolledWindow()
+        sidebar_scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        sidebar_scroll.set_vexpand(True)
+        sidebar_scroll.set_child(self._sidebar_list)
+        sidebar_toolbar.set_content(sidebar_scroll)
 
+        # Bottom utility menu at bottom of sidebar (Rescan + inline scan status + Menu, uniform with nav rows)
+        sidebar_bottom = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        sidebar_bottom.set_margin_top(6)
+        sidebar_bottom.set_margin_bottom(6)
+        sidebar_bottom.set_margin_start(6)
+        sidebar_bottom.set_margin_end(6)
+
+        self._refresh_btn = Gtk.Button(tooltip_text=_("Rescan system (Ctrl+R)"))
+        self._refresh_btn.add_css_class("flat")
+        self._refresh_btn.add_css_class("aex-sidebar-action-btn")
+        rescan_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+        self._refresh_icon = Gtk.Image.new_from_icon_name("view-refresh-symbolic")
+        self._refresh_icon.set_pixel_size(16)
+        self._refresh_icon.add_css_class("aex-sidebar-icon")
+        rescan_box.append(self._refresh_icon)
         self._spinner = Gtk.Spinner()
-        content_header.pack_end(self._spinner)
+        self._spinner.set_size_request(16, 16)
+        self._spinner.set_visible(False)
+        rescan_box.append(self._spinner)
+        self._refresh_label = Gtk.Label(label=_("Rescan"))
+        self._refresh_label.set_xalign(0)
+        self._refresh_label.set_hexpand(True)
+        self._refresh_label.add_css_class("aex-sidebar-label")
+        rescan_box.append(self._refresh_label)
 
-        self._refresh_btn = Gtk.Button(icon_name="view-refresh-symbolic", tooltip_text=_("Rescan system"))
+        self._status_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+        self._status_box.set_valign(Gtk.Align.CENTER)
+        self._status_dot = Gtk.Box()
+        self._status_dot.set_valign(Gtk.Align.CENTER)
+        self._status_dot.set_halign(Gtk.Align.CENTER)
+        self._status_dot.add_css_class("aex-status-dot")
+        self._status_dot.add_css_class("aex-status-dot-idle")
+        self._status_box.append(self._status_dot)
+
+        self._status_label = Gtk.Label(label="")
+        self._status_label.set_valign(Gtk.Align.CENTER)
+        self._status_label.set_ellipsize(Pango.EllipsizeMode.END)
+        self._status_label.add_css_class("aex-sidebar-status")
+        self._status_box.append(self._status_label)
+        self._status_box.set_visible(False)
+        rescan_box.append(self._status_box)
+
+        self._refresh_btn.set_child(rescan_box)
         self._refresh_btn.connect("clicked", lambda *_: self.trigger_scan())
-        content_header.pack_end(self._refresh_btn)
+        sidebar_bottom.append(self._refresh_btn)
 
         primary_menu = Gio.Menu()
         primary_menu.append(_("Export Audit Report…"), "win.export")
@@ -142,13 +204,86 @@ class AEXPackWindow(Adw.ApplicationWindow):
         primary_menu.append_section(None, sec2)
 
         menu_btn = Gtk.MenuButton(
-            icon_name="open-menu-symbolic",
             menu_model=primary_menu,
             tooltip_text=_("Main Menu"),
         )
-        content_header.pack_end(menu_btn)
+        menu_btn.set_direction(Gtk.ArrowType.UP)
+        menu_btn.add_css_class("flat")
+        menu_btn.add_css_class("aex-sidebar-action-btn")
+        menu_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+        menu_icon = Gtk.Image.new_from_icon_name("open-menu-symbolic")
+        menu_icon.set_pixel_size(16)
+        menu_icon.add_css_class("aex-sidebar-icon")
+        menu_box.append(menu_icon)
+        menu_lbl = Gtk.Label(label=_("Menu"))
+        menu_lbl.set_xalign(0)
+        menu_lbl.set_hexpand(True)
+        menu_lbl.add_css_class("aex-sidebar-label")
+        menu_box.append(menu_lbl)
+        menu_btn.set_child(menu_box)
+        sidebar_bottom.append(menu_btn)
 
-        content_toolbar.add_top_bar(content_header)
+        sidebar_toolbar.add_bottom_bar(sidebar_bottom)
+        self._split.set_sidebar(Adw.NavigationPage(child=sidebar_toolbar, title=APP_NAME))
+
+        # Main content area (clean flat native HeaderBar with integrated SearchBar, App Center style)
+        content_toolbar = Adw.ToolbarView()
+        content_toolbar.set_top_bar_style(Adw.ToolbarStyle.FLAT)
+        self._content_header = Adw.HeaderBar()
+
+        # Left control: Back button (shown only in Package Detail view)
+        self._detail_back_btn = Gtk.Button(
+            icon_name="go-previous-symbolic",
+            tooltip_text=_("Back to Installed Packages"),
+        )
+        self._detail_back_btn.set_visible(False)
+        self._detail_back_btn.connect("clicked", lambda *_: self._on_detail_back_clicked())
+        self._content_header.pack_start(self._detail_back_btn)
+
+        # Center stack: Global SearchBar (App Center style) vs Package Detail title+tags
+        self._header_title_stack = Gtk.Stack()
+        self._header_title_stack.set_transition_type(Gtk.StackTransitionType.CROSSFADE)
+        self._header_title_stack.set_transition_duration(120)
+        self._header_title_stack.set_hhomogeneous(False)
+
+        search_clamp = Adw.Clamp()
+        search_clamp.set_maximum_size(460)
+        search_clamp.set_tightening_threshold(240)
+        search_clamp.set_hexpand(True)
+        self._header_search = Gtk.SearchEntry(placeholder_text=_("Search packages…"))
+        self._header_search.set_hexpand(True)
+        self._header_search.add_css_class("aex-header-search")
+        self._header_search.connect("search-changed", self._on_header_search_changed)
+        search_clamp.set_child(self._header_search)
+        self._header_title_stack.add_named(search_clamp, "search")
+
+        detail_title_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        detail_title_box.set_halign(Gtk.Align.CENTER)
+        detail_title_box.set_valign(Gtk.Align.CENTER)
+        detail_title_box.add_css_class("aex-detail-header-title")
+
+        self._detail_title_label = Gtk.Label(label="")
+        self._detail_title_label.add_css_class("heading")
+        self._detail_title_label.set_ellipsize(Pango.EllipsizeMode.END)
+        self._detail_title_label.set_max_width_chars(26)
+        detail_title_box.append(self._detail_title_label)
+
+        self._detail_backend_badge = Gtk.Label(label="")
+        self._detail_backend_badge.set_valign(Gtk.Align.CENTER)
+        self._detail_backend_badge.add_css_class("aex-badge")
+        detail_title_box.append(self._detail_backend_badge)
+
+        self._detail_status_badge = Gtk.Label(label="")
+        self._detail_status_badge.set_valign(Gtk.Align.CENTER)
+        self._detail_status_badge.set_visible(False)
+        self._detail_status_badge.add_css_class("aex-badge")
+        detail_title_box.append(self._detail_status_badge)
+
+        self._header_title_stack.add_named(detail_title_box, "detail")
+        self._header_title_stack.set_visible_child_name("search")
+        self._content_header.set_title_widget(self._header_title_stack)
+
+        content_toolbar.add_top_bar(self._content_header)
 
         self._stack = Gtk.Stack()
         self._stack.set_transition_type(Gtk.StackTransitionType.CROSSFADE)
@@ -158,6 +293,20 @@ class AEXPackWindow(Adw.ApplicationWindow):
             on_set_snap_retain=self._on_set_snap_retain,
             on_open_package=self._open_package_from_overview,
         )
+        # Responsive breakpoints (Libadwaita applies the most specific matching breakpoint):
+        # > 960sp: sidebar open + KPI 4x1
+        # 761..960sp: sidebar open + KPI 2x2
+        # <= 760sp: sidebar collapsed + KPI 2x2
+        kpi_bp = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 960sp"))
+        kpi_bp.add_setter(self._overview_view._cards_flow, "min-children-per-line", 2)
+        kpi_bp.add_setter(self._overview_view._cards_flow, "max-children-per-line", 2)
+        self.add_breakpoint(kpi_bp)
+
+        compact_bp = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 760sp"))
+        compact_bp.add_setter(self._split, "collapsed", True)
+        compact_bp.add_setter(self._overview_view._cards_flow, "min-children-per-line", 2)
+        compact_bp.add_setter(self._overview_view._cards_flow, "max-children-per-line", 2)
+        self.add_breakpoint(compact_bp)
         self._cleanup_view = CleanupView(
             on_review_clean=self._on_review_clean,
             on_scan_protected_cache=self._on_scan_protected_cache,
@@ -166,6 +315,7 @@ class AEXPackWindow(Adw.ApplicationWindow):
             on_remove_revisions=self._on_remove_revisions,
             on_uninstall=self._on_uninstall_package,
             on_update_package=self._on_update_single,
+            on_detail_changed=self._on_package_detail_changed,
         )
         self._updates_view = UpdatesView(
             on_check_apt_updates=self._on_check_apt_updates,
@@ -185,8 +335,14 @@ class AEXPackWindow(Adw.ApplicationWindow):
 
         self._install_window_actions()
         self._refresh_history_view()
+
+        style_mgr = Adw.StyleManager.get_default()
+        self._style_dark_handler_id = style_mgr.connect("notify::dark", self._on_style_dark_changed)
         self._apply_theme_and_defaults()
+        self._sync_native_dark_class()
+
         self._sidebar_list.select_row(self._sidebar_rows["overview"])
+        self._status_timer_id = GLib.timeout_add_seconds(30, self._refresh_scan_status)
         if auto_scan:
             self.trigger_scan()
 
@@ -197,12 +353,22 @@ class AEXPackWindow(Adw.ApplicationWindow):
 
     def _apply_theme(self, theme: str) -> None:
         style_mgr = Adw.StyleManager.get_default()
-        if theme == "system":
-            style_mgr.set_color_scheme(Adw.ColorScheme.DEFAULT)
-            self.remove_css_class("aex-dark-slate")
-        else:
+        if theme == "dark":
             style_mgr.set_color_scheme(Adw.ColorScheme.FORCE_DARK)
-            self.add_css_class("aex-dark-slate")
+        elif theme == "light":
+            style_mgr.set_color_scheme(Adw.ColorScheme.FORCE_LIGHT)
+        else:
+            style_mgr.set_color_scheme(Adw.ColorScheme.DEFAULT)
+        self._sync_native_dark_class()
+
+    def _on_style_dark_changed(self, *_args) -> None:
+        self._sync_native_dark_class()
+
+    def _sync_native_dark_class(self) -> None:
+        if Adw.StyleManager.get_default().get_dark():
+            self.add_css_class("aex-native-dark")
+        else:
+            self.remove_css_class("aex-native-dark")
 
     def _install_window_actions(self) -> None:
         action_map = {
@@ -224,8 +390,17 @@ class AEXPackWindow(Adw.ApplicationWindow):
             self.add_action(act)
 
     def _focus_package_search(self) -> None:
-        self.navigate_to("packages")
-        self._packages_view.focus_search()
+        self._packages_view.pop_detail()
+        self._sync_header_mode()
+        self._header_search.grab_focus()
+
+    def _on_header_search_changed(self, entry: Gtk.SearchEntry) -> None:
+        query = entry.get_text()
+        self._packages_view.set_search_query(query)
+        if query.strip():
+            self._packages_view.pop_detail()
+            if self._current_page != "packages":
+                self.navigate_to("packages")
 
     def _open_about_dialog(self) -> None:
         from aexpack.ui.helpers import esc
@@ -313,6 +488,12 @@ class AEXPackWindow(Adw.ApplicationWindow):
 
     def _on_close_request(self, _win: Gtk.Window) -> bool:
         self._closing = True
+        if self._status_timer_id:
+            GLib.source_remove(self._status_timer_id)
+            self._status_timer_id = 0
+        if self._style_dark_handler_id:
+            Adw.StyleManager.get_default().disconnect(self._style_dark_handler_id)
+            self._style_dark_handler_id = 0
         self._executor.shutdown(wait=False, cancel_futures=True)
         return False
 
@@ -325,23 +506,145 @@ class AEXPackWindow(Adw.ApplicationWindow):
         if row is None:
             return
         key = getattr(row, "_page_key", "overview")
-        titles = {
-            "overview": _("Overview"),
-            "cleanup": _("Cleanup & Storage Audit"),
-            "packages": _("Installed Packages"),
-            "updates": _("Updates"),
-            "history": _("Cleanup History & Statistics"),
-        }
+        self._current_page = key
         self._stack.set_visible_child_name(key)
-        self._content_title.set_title(titles.get(key, APP_NAME))
+        self._sync_header_mode()
         self._split.set_show_content(True)
+
+    def _on_package_detail_changed(self, pkg: Optional[PackageRecord]) -> None:
+        self._active_detail_pkg = pkg
+        self._sync_header_mode()
+
+    def _on_detail_back_clicked(self) -> None:
+        self._packages_view.pop_detail()
+
+    def _sync_header_mode(self) -> None:
+        in_detail = self._current_page == "packages" and self._active_detail_pkg is not None
+        self._detail_back_btn.set_visible(in_detail)
+        self._content_header.set_show_back_button(not in_detail)
+
+        if in_detail and self._active_detail_pkg is not None:
+            pkg = self._active_detail_pkg
+            self._detail_title_label.set_text(pkg.name)
+
+            self._detail_backend_badge.set_text(pkg.backend.upper())
+            for cls in ("aex-badge-snap", "aex-badge-apt", "aex-badge-flatpak"):
+                self._detail_backend_badge.remove_css_class(cls)
+            backend_cls = (
+                "aex-badge-snap"
+                if pkg.backend == "snap"
+                else "aex-badge-flatpak"
+                if pkg.backend == "flatpak"
+                else "aex-badge-apt"
+            )
+            self._detail_backend_badge.add_css_class(backend_cls)
+
+            for cls in ("aex-badge-warn", "aex-badge-protected"):
+                self._detail_status_badge.remove_css_class(cls)
+            if pkg.is_running:
+                self._detail_status_badge.set_text(_("Running"))
+                self._detail_status_badge.add_css_class("aex-badge-warn")
+                self._detail_status_badge.set_visible(True)
+            elif pkg.is_protected:
+                self._detail_status_badge.set_text(_("Protected"))
+                self._detail_status_badge.add_css_class("aex-badge-protected")
+                self._detail_status_badge.set_visible(True)
+            elif pkg.is_held:
+                self._detail_status_badge.set_text(_("Held"))
+                self._detail_status_badge.add_css_class("aex-badge-protected")
+                self._detail_status_badge.set_visible(True)
+            else:
+                self._detail_status_badge.set_visible(False)
+
+            self._header_title_stack.set_visible_child_name("detail")
+        else:
+            self._header_title_stack.set_visible_child_name("search")
+
+    def _update_sidebar_metadata(self, report: AuditReport) -> None:
+        cleanup_badge = self._sidebar_badges.get("cleanup")
+        if cleanup_badge is not None:
+            reclaimable = report.total_reclaimable_bytes
+            cleanup_badge.set_text(format_bytes(reclaimable))
+            cleanup_badge.set_visible(reclaimable > 0)
+
+        updates_badge = self._sidebar_badges.get("updates")
+        if updates_badge is not None:
+            total_updates = len(report.updates)
+            updates_badge.set_text(str(total_updates))
+            updates_badge.set_visible(total_updates > 0)
+
+    def _refresh_scan_status(self) -> bool:
+        if self._closing:
+            return False
+
+        for cls in (
+            "aex-status-dot-idle",
+            "aex-status-dot-scanning",
+            "aex-status-dot-ok",
+            "aex-status-dot-warn",
+        ):
+            self._status_dot.remove_css_class(cls)
+
+        if self._scan_running or self._op_running:
+            self._status_box.set_visible(False)
+            self._refresh_btn.set_tooltip_text(_("Scanning…"))
+            return True
+
+        if self._last_scan_failed:
+            self._status_dot.add_css_class("aex-status-dot-warn")
+            self._status_label.set_text(_("Scan failed"))
+            self._status_box.set_visible(True)
+            self._refresh_btn.set_tooltip_text(_("Scan failed"))
+            return True
+
+        if self._last_scan_at is None:
+            self._status_box.set_visible(False)
+            self._refresh_btn.set_tooltip_text(_("Rescan system (Ctrl+R)"))
+            return True
+
+        has_attention = bool(
+            self._report is not None
+            and (
+                self._report.warnings
+                or self._report.apt_broken_packages
+                or self._report.apt_held_packages
+                or self._report.snap_held_packages
+            )
+        )
+        when = self._format_relative_scan_time(self._last_scan_at)
+        self._status_dot.add_css_class("aex-status-dot-warn" if has_attention else "aex-status-dot-ok")
+        self._status_label.set_text(when)
+        self._status_box.set_visible(True)
+        self._refresh_btn.set_tooltip_text(
+            f"{_('Rescan system (Ctrl+R)')} · {_('Scanned {when}').format(when=when)}"
+        )
+        return True
+
+    @staticmethod
+    def _format_relative_scan_time(dt: datetime) -> str:
+        delta = max(0, int((datetime.now() - dt).total_seconds()))
+        if delta < 60:
+            return _("just now")
+        if delta < 3600:
+            return _("{m}m ago").format(m=delta // 60)
+        if delta < 86400:
+            return _("{h}h ago").format(h=delta // 3600)
+        return _("{d}d ago").format(d=delta // 86400)
 
     def _set_busy(self, busy: bool) -> None:
         self._refresh_btn.set_sensitive(not busy)
         if busy:
+            self._refresh_icon.set_visible(False)
+            self._spinner.set_visible(True)
             self._spinner.start()
+            self._refresh_label.set_text(_("Scanning…"))
         else:
             self._spinner.stop()
+            self._spinner.set_visible(False)
+            self._refresh_icon.set_visible(True)
+            self._refresh_label.set_text(_("Rescan"))
+        self._refresh_scan_status()
+        self._sync_header_mode()
 
     def _show_toast(self, text: str) -> None:
         self._toast_overlay.add_toast(Adw.Toast(title=text, timeout=4))
@@ -370,10 +673,13 @@ class AEXPackWindow(Adw.ApplicationWindow):
         if self._closing:
             return False
         self._report = report
+        self._last_scan_at = report.scanned_at
+        self._last_scan_failed = False
         self._overview_view.update_report(report)
         self._cleanup_view.update_report(report)
         self._packages_view.update_report(report)
         self._updates_view.update_report(report)
+        self._update_sidebar_metadata(report)
         self._set_busy(False)
 
         if self._pending_orphan_baseline is not None:
@@ -419,6 +725,7 @@ class AEXPackWindow(Adw.ApplicationWindow):
         self._scan_running = False
         if self._closing:
             return False
+        self._last_scan_failed = True
         self._set_busy(False)
         self._show_toast(_("Scan failed: {err}").format(err=message))
         if self._scan_queued:
@@ -451,6 +758,8 @@ class AEXPackWindow(Adw.ApplicationWindow):
             AuditService.apply_protected_cache_probe(self._report, total_bytes, file_count)
             self._overview_view.update_report(self._report)
             self._cleanup_view.update_report(self._report)
+            self._update_sidebar_metadata(self._report)
+            self._sync_header_mode()
         self._show_toast(
             _("Scanned /var/lib/snapd/cache: {size} ({count} files)").format(
                 size=format_bytes(total_bytes), count=file_count
@@ -640,7 +949,10 @@ class AEXPackWindow(Adw.ApplicationWindow):
     def _refresh_history_view(self) -> None:
         stats = self._history_service.get_stats()
         entries = self._history_service.list_entries()
+        self._history_stats = stats
         self._history_view.update_history(stats, entries)
+        if self._current_page == "history":
+            self._sync_header_mode()
 
     def _on_clear_history(self) -> None:
         self._history_service.clear()

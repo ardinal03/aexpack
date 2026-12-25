@@ -1,4 +1,4 @@
-"""Overview / Dashboard view with disk partitions, system health, and top largest packages."""
+"""Overview / Dashboard view styled after Ubuntu App Center with hero card, KPI grid, disk cards, and top package cards."""
 
 from __future__ import annotations
 
@@ -8,11 +8,16 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, Gtk
+from gi.repository import Adw, Gtk, Pango
 
 from aexpack.i18n import _
-from aexpack.models import AuditReport, CleanupCategory, PackageRecord
-from aexpack.ui.helpers import make_action_row, make_preferences_group, make_spin_row
+from aexpack.models import AuditReport, CleanupCategory, PackageKind, PackageRecord
+from aexpack.ui.helpers import (
+    backend_badge_class,
+    make_action_row,
+    make_preferences_group,
+    make_spin_row,
+)
 from aexpack.ui.widgets.storage_bar import BarSegment, StorageBar
 from aexpack.utils.formatting import format_bytes
 
@@ -24,7 +29,7 @@ def _short_iso(ts: Optional[str]) -> str:
 
 
 class OverviewView(Gtk.ScrolledWindow):
-    """High-level storage health dashboard, disk partitions, Snap/APT health, and quick entry points."""
+    """App Center-inspired storage health dashboard with interactive cards and quick entry points."""
 
     def __init__(
         self,
@@ -39,52 +44,69 @@ class OverviewView(Gtk.ScrolledWindow):
         self.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
 
         clamp = Adw.Clamp()
-        clamp.set_maximum_size(880)
-        clamp.set_margin_top(24)
+        clamp.set_maximum_size(920)
+        clamp.set_margin_top(18)
         clamp.set_margin_bottom(28)
         clamp.set_margin_start(20)
         clamp.set_margin_end(20)
 
-        self._root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=20)
+        self._root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=22)
         clamp.set_child(self._root)
         self.set_child(clamp)
 
-        # Metric cards row
-        cards_grid = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
-        cards_grid.set_homogeneous(True)
-        self._reclaim_val, self._reclaim_sub, card1 = self._make_metric_card(_("Reclaimable Space"))
-        self._footprint_val, self._footprint_sub, card2 = self._make_metric_card(_("Installed Footprint"))
-        self._pkg_count_val, self._pkg_count_sub, card3 = self._make_metric_card(_("Installed Packages"))
-        self._updates_val, self._updates_sub, card4 = self._make_metric_card(_("Pending Updates"))
-        for c in (card1, card2, card3, card4):
-            cards_grid.append(c)
-        self._root.append(cards_grid)
+        # ---- 1. Interactive KPI Metric Cards (Strictly 4x1 or 2x2 via window breakpoint) ----
+        cards_flow = Gtk.FlowBox()
+        cards_flow.add_css_class("aex-card-grid")
+        cards_flow.set_selection_mode(Gtk.SelectionMode.NONE)
+        cards_flow.set_homogeneous(True)
+        cards_flow.set_min_children_per_line(4)
+        cards_flow.set_max_children_per_line(4)
+        cards_flow.set_column_spacing(12)
+        cards_flow.set_row_spacing(12)
 
-        # System Disk Partitions (/ and /home)
-        self._disk_container = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        self._reclaim_val, self._reclaim_meta, self._reclaim_sub, c1 = self._make_metric_card(
+            _("Reclaimable Space"), "user-trash-symbolic", "aex-metric-icon-amber", "cleanup"
+        )
+        self._footprint_val, self._footprint_meta, self._footprint_sub, c2 = self._make_metric_card(
+            _("Installed Footprint"), "drive-harddisk-symbolic", "aex-metric-icon-cyan", "packages"
+        )
+        self._pkg_count_val, self._pkg_count_meta, self._pkg_count_sub, c3 = self._make_metric_card(
+            _("Installed Packages"), "package-x-generic-symbolic", "aex-metric-icon-blue", "packages"
+        )
+        self._updates_val, self._updates_meta, self._updates_sub, c4 = self._make_metric_card(
+            _("Pending Updates"), "software-updates-symbolic", "aex-metric-icon-green", "updates"
+        )
+        for card_btn in (c1, c2, c3, c4):
+            self._append_card(cards_flow, card_btn)
+
+        self._cards_flow = cards_flow
+        self._root.append(cards_flow)
+
+        # ---- 3. System Disk Partitions Cards (/ and /home) ----
+        self._disk_container = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
         self._root.append(self._disk_container)
 
-        # Visual breakdown card
-        viz_group = make_preferences_group(
-            title=_("Package Storage Breakdown"),
-            description=_("Combined footprint across active Snap/APT packages and detected reclaimable debris."),
+        # ---- 4. Package Storage Breakdown Card ----
+        viz_section = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        viz_section.append(
+            self._make_section_header(
+                _("Package Storage Breakdown"),
+                _("Combined footprint across active Snap/APT packages and detected reclaimable debris."),
+            )
         )
-        viz_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
-        viz_box.add_css_class("card")
-        viz_box.set_margin_top(4)
-        viz_box.set_margin_bottom(4)
-        viz_inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
-        viz_inner.set_margin_top(16)
-        viz_inner.set_margin_bottom(16)
-        viz_inner.set_margin_start(16)
-        viz_inner.set_margin_end(16)
-        self._storage_bar = StorageBar(height=18)
-        viz_inner.append(self._storage_bar)
-        viz_box.append(viz_inner)
-        viz_group.add(viz_box)
-        self._root.append(viz_group)
+        viz_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        viz_card.add_css_class("card")
+        viz_card.add_css_class("aex-content-card")
+        self._storage_bar = StorageBar(height=16)
+        viz_card.append(self._storage_bar)
+        viz_section.append(viz_card)
+        self._root.append(viz_section)
 
-        # Highlights / actionable rows
+        # ---- 5. Top Largest Packages — App Center 2-Column Card Grid ----
+        self._top_pkgs_container = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        self._root.append(self._top_pkgs_container)
+
+        # ---- 6. Maintenance Highlights ----
         self._highlights_group = make_preferences_group(title=_("Maintenance Highlights"))
         self._snap_revs_row = self._make_nav_row(
             _("Obsolete Snap Revisions"), _("Scanning..."), "cleanup"
@@ -104,15 +126,11 @@ class OverviewView(Gtk.ScrolledWindow):
             self._highlights_group.add(row)
         self._root.append(self._highlights_group)
 
-        # System & Snap Health container (loop mounts, schedule, held/broken packages)
+        # ---- 7. System & Snap Health ----
         self._health_container = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         self._root.append(self._health_container)
 
-        # Top 5 Largest Packages container
-        self._top_pkgs_container = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        self._root.append(self._top_pkgs_container)
-
-        # Snap refresh.retain quick setting
+        # ---- 8. Snap refresh.retain quick setting ----
         snap_settings_group = make_preferences_group(
             title=_("Snap Retention Policy"),
             description=_("Controls how many old Snap revisions snapd retains on disk after upgrades (minimum 2)."),
@@ -124,6 +142,7 @@ class OverviewView(Gtk.ScrolledWindow):
             adjustment=adj,
         )
         apply_retain_btn = Gtk.Button(label=_("Apply"))
+        apply_retain_btn.add_css_class("suggested-action")
         apply_retain_btn.set_valign(Gtk.Align.CENTER)
         apply_retain_btn.connect(
             "clicked", lambda *_: self._on_set_snap_retain(int(self._retain_row.get_value()))
@@ -132,12 +151,12 @@ class OverviewView(Gtk.ScrolledWindow):
         snap_settings_group.add(self._retain_row)
         self._root.append(snap_settings_group)
 
-        # Last scanned caption
-        self._footer_label = Gtk.Label(label="")
-        self._footer_label.add_css_class("dim-label")
-        self._footer_label.add_css_class("caption")
-        self._footer_label.set_xalign(0)
-        self._root.append(self._footer_label)
+    @staticmethod
+    def _append_card(flow: Gtk.FlowBox, widget: Gtk.Widget) -> None:
+        flow.append(widget)
+        child = flow.get_last_child()
+        if child is not None:
+            child.set_focusable(False)
 
     @staticmethod
     def _clear_box(box: Gtk.Box) -> None:
@@ -147,27 +166,145 @@ class OverviewView(Gtk.ScrolledWindow):
             box.remove(child)
             child = nxt
 
-    def _make_metric_card(self, title: str) -> tuple[Gtk.Label, Gtk.Label, Gtk.Box]:
-        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
-        card.add_css_class("card")
-        card.add_css_class("aex-metric-card")
+    @staticmethod
+    def _make_section_header(title: str, subtitle: str = "") -> Gtk.Box:
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        t = Gtk.Label(label=title)
+        t.set_xalign(0)
+        t.add_css_class("heading")
+        box.append(t)
+        if subtitle:
+            s = Gtk.Label(label=subtitle)
+            s.set_xalign(0)
+            s.set_wrap(True)
+            s.add_css_class("dim-label")
+            s.add_css_class("caption")
+            box.append(s)
+        return box
+
+    def _make_metric_card(
+        self, title: str, icon_name: str, icon_class: str, target_page: str
+    ) -> tuple[Gtk.Label, Gtk.Label, Gtk.Label, Gtk.Button]:
+        btn = Gtk.Button()
+        btn.add_css_class("card")
+        btn.add_css_class("aex-card-btn")
+        btn.add_css_class("aex-metric-card")
+        btn.connect("clicked", lambda *_: self._on_navigate(target_page))
+
+        inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        inner.set_hexpand(True)
+        inner.set_valign(Gtk.Align.START)
+
+        top_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+        icon = Gtk.Image.new_from_icon_name(icon_name)
+        icon.set_pixel_size(16)
+        icon.set_valign(Gtk.Align.CENTER)
+        icon.add_css_class("aex-metric-icon")
+        icon.add_css_class(icon_class)
+        top_row.append(icon)
+
+        spacer = Gtk.Box()
+        spacer.set_hexpand(True)
+        top_row.append(spacer)
+
+        meta_lbl = Gtk.Label(label="")
+        meta_lbl.set_valign(Gtk.Align.CENTER)
+        meta_lbl.set_visible(False)
+        meta_lbl.add_css_class("aex-metric-meta")
+        top_row.append(meta_lbl)
+        inner.append(top_row)
+
         val_lbl = Gtk.Label(label="—")
         val_lbl.set_xalign(0)
+        val_lbl.set_margin_top(6)
+        val_lbl.set_ellipsize(Pango.EllipsizeMode.END)
         val_lbl.add_css_class("aex-metric-value")
+        inner.append(val_lbl)
+
         title_lbl = Gtk.Label(label=title)
         title_lbl.set_xalign(0)
-        title_lbl.set_wrap(True)
+        title_lbl.set_ellipsize(Pango.EllipsizeMode.END)
         title_lbl.add_css_class("aex-metric-label")
+        inner.append(title_lbl)
+
+        bottom_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+        bottom_row.set_margin_top(2)
         sub_lbl = Gtk.Label(label="")
         sub_lbl.set_xalign(0)
-        sub_lbl.set_wrap(True)
-        sub_lbl.set_visible(False)
+        sub_lbl.set_hexpand(True)
+        sub_lbl.set_ellipsize(Pango.EllipsizeMode.END)
         sub_lbl.add_css_class("aex-metric-sub")
-        sub_lbl.add_css_class("aex-mono")
-        card.append(val_lbl)
-        card.append(title_lbl)
-        card.append(sub_lbl)
-        return val_lbl, sub_lbl, card
+        bottom_row.append(sub_lbl)
+
+        chev = Gtk.Image.new_from_icon_name("go-next-symbolic")
+        chev.set_pixel_size(12)
+        chev.set_valign(Gtk.Align.CENTER)
+        chev.add_css_class("aex-metric-chev")
+        bottom_row.append(chev)
+        inner.append(bottom_row)
+
+        btn.set_child(inner)
+        return val_lbl, meta_lbl, sub_lbl, btn
+
+    def _make_package_card(self, pkg: PackageRecord) -> Gtk.Button:
+        btn = Gtk.Button()
+        btn.add_css_class("card")
+        btn.add_css_class("aex-card-btn")
+        btn.add_css_class("aex-pkg-card")
+        btn.set_sensitive(self._on_open_package is not None)
+        if self._on_open_package is not None:
+            btn.connect("clicked", lambda *_, p=pkg: self._on_open_package(p))
+
+        body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        body.set_hexpand(True)
+        body.set_valign(Gtk.Align.START)
+
+        top_line = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        name_lbl = Gtk.Label(label=pkg.name)
+        name_lbl.set_xalign(0)
+        name_lbl.set_hexpand(True)
+        name_lbl.set_ellipsize(Pango.EllipsizeMode.END)
+        name_lbl.set_width_chars(8)
+        name_lbl.add_css_class("heading")
+        top_line.append(name_lbl)
+
+        sz_lbl = Gtk.Label(label=format_bytes(pkg.storage.total_bytes))
+        sz_lbl.set_valign(Gtk.Align.CENTER)
+        sz_lbl.add_css_class("aex-mono")
+        sz_lbl.add_css_class("caption")
+        sz_lbl.add_css_class("aex-pkg-size")
+        top_line.append(sz_lbl)
+        body.append(top_line)
+
+        sub_lbl = Gtk.Label(label=pkg.summary or pkg.version or "")
+        sub_lbl.set_xalign(0)
+        sub_lbl.set_ellipsize(Pango.EllipsizeMode.END)
+        sub_lbl.set_width_chars(8)
+        sub_lbl.add_css_class("dim-label")
+        sub_lbl.add_css_class("caption")
+        body.append(sub_lbl)
+
+        meta_line = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+        meta_line.set_margin_top(2)
+        b_tag = Gtk.Label(label=pkg.backend.upper())
+        b_tag.add_css_class("aex-badge")
+        b_tag.add_css_class(backend_badge_class(pkg.backend))
+        meta_line.append(b_tag)
+
+        if pkg.has_obsolete_revisions:
+            obs = Gtk.Label(label=_("Obsolete Revs"))
+            obs.add_css_class("aex-badge")
+            obs.add_css_class("aex-badge-warn")
+            meta_line.append(obs)
+        elif pkg.is_running:
+            run_b = Gtk.Label(label=_("Running"))
+            run_b.add_css_class("aex-badge")
+            run_b.add_css_class("aex-badge-warn")
+            meta_line.append(run_b)
+
+        body.append(meta_line)
+        btn.set_child(body)
+        return btn
 
     def _make_nav_row(self, title: str, subtitle: str, target_page: str) -> Adw.ActionRow:
         row = make_action_row(title=title, subtitle=subtitle)
@@ -184,47 +321,116 @@ class OverviewView(Gtk.ScrolledWindow):
         apt_reclaim = report.reclaimable_by_backend("apt")
         flatpak_reclaim = report.reclaimable_by_backend("flatpak")
         total_footprint = report.total_snap_bytes + report.total_apt_bytes + report.total_flatpak_bytes
-
-        self._reclaim_val.set_text(format_bytes(reclaim_total))
-        self._footprint_val.set_text(format_bytes(total_footprint))
         total_pkgs = len(report.packages)
+        total_updates = len(report.updates)
+        total_cleanup = len(report.cleanup_items)
+
+        # Metric cards
+        self._reclaim_val.set_text(format_bytes(reclaim_total))
+        if reclaim_total > 0 and total_footprint > 0:
+            pct = (reclaim_total / total_footprint) * 100.0
+            self._reclaim_meta.set_text(f"{pct:.1f}%" if pct >= 0.1 else "<0.1%")
+            self._reclaim_meta.set_visible(True)
+        else:
+            self._reclaim_meta.set_text(_("Clean"))
+            self._reclaim_meta.set_visible(True)
+        self._reclaim_sub.set_text(
+            _("{count} item(s)").format(count=total_cleanup) if total_cleanup > 0 else _("Nothing to clean")
+        )
+
+        self._footprint_val.set_text(format_bytes(total_footprint))
+        active_sources = 2 + (1 if report.flatpak_packages or flatpak_reclaim > 0 else 0)
+        self._footprint_meta.set_text(_("{n} sources").format(n=active_sources))
+        self._footprint_meta.set_visible(True)
+        fp_parts = [f"{format_bytes(report.total_snap_bytes)} Snap", f"{format_bytes(report.total_apt_bytes)} APT"]
+        if report.total_flatpak_bytes > 0:
+            fp_parts.append(f"{format_bytes(report.total_flatpak_bytes)} Flatpak")
+        self._footprint_sub.set_text(" · ".join(fp_parts))
+
         self._pkg_count_val.set_text(f"{total_pkgs:,}")
+        app_count = sum(1 for p in report.packages if p.install_reason == "manual" or p.kind == PackageKind.APP)
+        self._pkg_count_meta.set_text(_("{n} apps").format(n=app_count))
+        self._pkg_count_meta.set_visible(True)
         pkg_counts = [f"{len(report.snap_packages)} Snap", f"{len(report.apt_packages)} APT"]
         if report.flatpak_packages:
             pkg_counts.append(f"{len(report.flatpak_packages)} Flatpak")
         self._pkg_count_sub.set_text(" · ".join(pkg_counts))
-        self._pkg_count_sub.set_visible(True)
-        self._updates_val.set_text(str(len(report.updates)))
 
-        # System Disk Partitions
+        self._updates_val.set_text(str(total_updates))
+        self._updates_meta.set_text(_("Up to date") if total_updates == 0 else _("Available"))
+        self._updates_meta.set_visible(True)
+        total_dl = sum(u.download_bytes or 0 for u in report.updates)
+        if total_updates == 0:
+            self._updates_sub.set_text(_("All packages current"))
+        elif total_dl > 0:
+            self._updates_sub.set_text(_("{size} download").format(size=format_bytes(total_dl)))
+        else:
+            self._updates_sub.set_text(_("Ready to install"))
+
+        # System Disk Partitions — Side-by-side cards
         self._clear_box(self._disk_container)
         if report.disk_partitions:
-            disk_group = make_preferences_group(title=_("System Disk Space"))
+            self._disk_container.append(self._make_section_header(_("System Disk Space")))
+            disk_flow = Gtk.FlowBox()
+            disk_flow.add_css_class("aex-card-grid")
+            disk_flow.set_selection_mode(Gtk.SelectionMode.NONE)
+            disk_flow.set_homogeneous(True)
+            disk_cols = min(2, len(report.disk_partitions))
+            disk_flow.set_min_children_per_line(disk_cols)
+            disk_flow.set_max_children_per_line(disk_cols)
+            disk_flow.set_column_spacing(12)
+            disk_flow.set_row_spacing(12)
+
             for part in report.disk_partitions:
                 pct = int(round(part.used_fraction * 100))
-                row = make_action_row(
-                    title=_("Partition {mount}").format(mount=part.mount_point),
-                    subtitle=_("{free} free of {total} ({used} used — {pct}%)").format(
-                        free=format_bytes(part.free_bytes),
-                        total=format_bytes(part.total_bytes),
-                        used=format_bytes(part.used_bytes),
-                        pct=pct,
-                    ),
-                )
-                pbar = Gtk.ProgressBar()
-                pbar.set_fraction(max(0.0, min(1.0, part.used_fraction)))
-                pbar.set_size_request(130, -1)
-                pbar.set_valign(Gtk.Align.CENTER)
-                row.add_suffix(pbar)
+                dcard = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+                dcard.add_css_class("card")
+                dcard.add_css_class("aex-content-card")
+
+                dtop = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+                dtitle = Gtk.Label(label=_("Partition {mount}").format(mount=part.mount_point))
+                dtitle.set_xalign(0)
+                dtitle.set_hexpand(True)
+                dtitle.add_css_class("heading")
+                dtop.append(dtitle)
+
                 if pct >= 90:
                     badge = Gtk.Label(label=_("Low Space"))
                     badge.add_css_class("aex-badge")
                     badge.add_css_class("aex-badge-danger")
                     badge.set_valign(Gtk.Align.CENTER)
-                    row.add_suffix(badge)
-                disk_group.add(row)
-            self._disk_container.append(disk_group)
+                    dtop.append(badge)
+                else:
+                    pct_lbl = Gtk.Label(label=f"{pct}%")
+                    pct_lbl.add_css_class("aex-mono")
+                    pct_lbl.add_css_class("dim-label")
+                    pct_lbl.set_valign(Gtk.Align.CENTER)
+                    dtop.append(pct_lbl)
+                dcard.append(dtop)
 
+                pbar = Gtk.ProgressBar()
+                pbar.set_fraction(max(0.0, min(1.0, part.used_fraction)))
+                dcard.append(pbar)
+
+                dsub = Gtk.Label(
+                    label=_("{free} free of {total} ({used} used — {pct}%)").format(
+                        free=format_bytes(part.free_bytes),
+                        total=format_bytes(part.total_bytes),
+                        used=format_bytes(part.used_bytes),
+                        pct=pct,
+                    )
+                )
+                dsub.set_xalign(0)
+                dsub.set_ellipsize(Pango.EllipsizeMode.END)
+                dsub.add_css_class("dim-label")
+                dsub.add_css_class("caption")
+                dcard.append(dsub)
+
+                self._append_card(disk_flow, dcard)
+
+            self._disk_container.append(disk_flow)
+
+        # Storage bar
         snap_active = max(0, report.total_snap_bytes - snap_reclaim)
         apt_active = max(0, report.total_apt_bytes - apt_reclaim)
         flatpak_active = max(0, report.total_flatpak_bytes - flatpak_reclaim)
@@ -238,6 +444,28 @@ class OverviewView(Gtk.ScrolledWindow):
             segments.append(BarSegment(_("Flatpak Installed"), flatpak_active, "#10B981"))
             segments.append(BarSegment(_("Flatpak Reclaimable"), flatpak_reclaim, "#8B5CF6"))
         self._storage_bar.set_segments(segments)
+
+        # Top 6 Largest Packages — App Center 2-column Card Grid
+        self._clear_box(self._top_pkgs_container)
+        top_pkgs = sorted(report.packages, key=lambda p: -p.storage.total_bytes)[:6]
+        if top_pkgs:
+            self._top_pkgs_container.append(
+                self._make_section_header(
+                    _("Top Largest Installed Packages"),
+                    _("Click any package to inspect its full storage breakdown."),
+                )
+            )
+            pkg_grid = Gtk.FlowBox()
+            pkg_grid.add_css_class("aex-card-grid")
+            pkg_grid.set_selection_mode(Gtk.SelectionMode.NONE)
+            pkg_grid.set_homogeneous(True)
+            pkg_grid.set_min_children_per_line(2)
+            pkg_grid.set_max_children_per_line(2)
+            pkg_grid.set_column_spacing(12)
+            pkg_grid.set_row_spacing(12)
+            for pkg in top_pkgs:
+                self._append_card(pkg_grid, self._make_package_card(pkg))
+            self._top_pkgs_container.append(pkg_grid)
 
         # Highlights
         old_revs = [i for i in report.cleanup_items if i.category == CleanupCategory.SNAP_OLD_REVISIONS]
@@ -327,51 +555,5 @@ class OverviewView(Gtk.ScrolledWindow):
 
         self._health_container.append(health_group)
 
-        # Top 5 Largest Packages
-        self._clear_box(self._top_pkgs_container)
-        top_pkgs = sorted(report.packages, key=lambda p: -p.storage.total_bytes)[:5]
-        if top_pkgs:
-            top_group = make_preferences_group(
-                title=_("Top 5 Largest Installed Packages"),
-                description=_("Click any package to inspect its full storage breakdown."),
-            )
-            for pkg in top_pkgs:
-                row = make_action_row(
-                    title=pkg.name,
-                    subtitle=pkg.summary or pkg.version,
-                )
-                row.set_subtitle_lines(1)
-                row.set_activatable(self._on_open_package is not None)
-                if self._on_open_package is not None:
-                    row.connect("activated", lambda *_, p=pkg: self._on_open_package(p))
-
-                badge = Gtk.Label(label=pkg.backend.upper())
-                badge.add_css_class("aex-badge")
-                badge.add_css_class(
-                    "aex-badge-snap"
-                    if pkg.backend == "snap"
-                    else "aex-badge-flatpak"
-                    if pkg.backend == "flatpak"
-                    else "aex-badge-apt"
-                )
-                badge.set_valign(Gtk.Align.CENTER)
-                row.add_suffix(badge)
-
-                sz = Gtk.Label(label=format_bytes(pkg.storage.total_bytes))
-                sz.add_css_class("heading")
-                sz.add_css_class("aex-mono")
-                sz.set_valign(Gtk.Align.CENTER)
-                row.add_suffix(sz)
-
-                chev = Gtk.Image.new_from_icon_name("go-next-symbolic")
-                chev.set_valign(Gtk.Align.CENTER)
-                row.add_suffix(chev)
-                top_group.add(row)
-            self._top_pkgs_container.append(top_group)
-
         if report.snap_refresh_retain is not None:
             self._retain_row.set_value(float(report.snap_refresh_retain))
-
-        ts = report.scanned_at.strftime("%H:%M:%S")
-        warn_suffix = f" · {len(report.warnings)} warning(s)" if report.warnings else ""
-        self._footer_label.set_text(_("Last scanned at {time}{warn}").format(time=ts, warn=warn_suffix))

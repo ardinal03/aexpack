@@ -1023,3 +1023,159 @@ msgstr "{ok} berhasil"
 
 msgid "{ok} succeeded, {err} failed"
 msgstr "{ok} berhasil, {err} gagal"
+
+msgid "Back to Installed Packages"
+msgstr "Kembali ke Paket Terpasang"
+
+msgid "Browse installed packages"
+msgstr "Jelajahi paket terpasang"
+
+msgid "Maintenance activity log"
+msgstr "Catatan aktivitas pemeliharaan"
+
+msgid "Ready"
+msgstr "Siap"
+
+msgid "Rescan"
+msgstr "Pindai Ulang"
+
+msgid "Rescan system (Ctrl+R)"
+msgstr "Pindai ulang sistem (Ctrl+R)"
+
+msgid "Scan failed"
+msgstr "Pemindaian gagal"
+
+msgid "Scanned {when}"
+msgstr "Dipindai {when}"
+
+msgid "Scanning system…"
+msgstr "Memindai sistem…"
+
+msgid "Scanning…"
+msgstr "Memindai…"
+
+msgid "Search"
+msgstr "Cari"
+
+msgid "Search packages (Ctrl+F)"
+msgstr "Cari paket (Ctrl+F)"
+
+msgid "Snap · APT"
+msgstr "Snap · APT"
+
+msgid "Snap · APT · Flatpak"
+msgstr "Snap · APT · Flatpak"
+
+msgid "Storage audit"
+msgstr "Audit penyimpanan"
+
+msgid "Switch to AEXDeck Dark-Slate theme"
+msgstr "Beralih ke tema AEXDeck Dark-Slate"
+
+msgid "Switch to Follow GNOME System theme"
+msgstr "Beralih ke tema Ikuti Sistem GNOME"
+
+msgid "System storage overview"
+msgstr "Ringkasan penyimpanan sistem"
+
+msgid "{n} installed · {size}"
+msgstr "{n} terpasang · {size}"
+
+msgid "{n} packages · {size} reclaimable"
+msgstr "{n} paket · {size} bisa dibebaskan"
+
+msgid "{runs} run(s) · {size} reclaimed"
+msgstr "{runs} eksekusi · {size} dibebaskan"
+
+msgid "Base"
+msgstr "Base"
+
+msgid "Browse Packages"
+msgstr "Jelajahi Paket"
+
+msgid "Card grid view"
+msgstr "Tampilan kartu grid"
+
+msgid "Compact list view"
+msgstr "Tampilan daftar ringkas"
+
+msgid "Inspecting installed packages, revisions, caches, and available updates."
+msgstr "Memeriksa paket terpasang, revisi, cache, dan pembaruan yang tersedia."
+
+msgid "Install"
+msgstr "Pemasangan"
+
+msgid "Ready to install"
+msgstr "Siap dipasang"
+
+msgid "Review Cleanup"
+msgstr "Tinjau Pembersihan"
+
+msgid "Scanning system storage…"
+msgstr "Memindai penyimpanan sistem…"
+
+msgid "Source"
+msgstr "Sumber"
+
+msgid "Top Largest Installed Packages"
+msgstr "Paket Terpasang Terbesar"
+
+msgid "Total Size"
+msgstr "Total Ukuran"
+
+msgid "Up to date"
+msgstr "Sudah terbaru"
+
+msgid "Version"
+msgstr "Versi"
+
+msgid "View Updates"
+msgstr "Lihat Pembaruan"
+
+msgid "{count} item(s)"
+msgstr "{count} item"
+
+msgid "{pkgs} packages · {cleanup} cleanup item(s) · {updates} update(s)"
+msgstr "{pkgs} paket · {cleanup} item pembersihan · {updates} pembaruan"
+
+msgid "{size} ready to reclaim"
+msgstr "{size} siap dibebaskan"
+
+msgid "Apps"
+msgstr "Aplikasi"
+
+msgid "Obsolete"
+msgstr "Usang"
+
+msgid "Cleanup"
+msgstr "Pembersihan"
+
+msgid "Packages"
+msgstr "Paket"
+
+msgid "Menu"
+msgstr "Menu"
+
+msgid "Search packages…"
+msgstr "Cari paket…"
+
+msgid "All packages current"
+msgstr "Semua paket mutakhir"
+
+msgid "Available"
+msgstr "Tersedia"
+
+msgid "Clean"
+msgstr "Bersih"
+
+msgid "Nothing to clean"
+msgstr "Tidak ada yang perlu dibersihkan"
+
+msgid "{n} apps"
+msgstr "{n} aplikasi"
+
+msgid "{n} sources"
+msgstr "{n} sumber"
+
+msgid "{size} download"
+msgstr "unduhan {size}"

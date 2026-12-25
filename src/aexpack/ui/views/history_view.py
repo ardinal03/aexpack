@@ -8,7 +8,7 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, Gtk
+from gi.repository import Adw, Gtk, Pango
 
 from aexpack.i18n import _
 from aexpack.services.history_service import HistoryEntry, HistoryStats
@@ -51,7 +51,7 @@ class HistoryView(Gtk.ScrolledWindow):
         lbl.set_hexpand(True)
 
         self._clear_btn = Gtk.Button(label=_("Clear History"))
-        self._clear_btn.add_css_class("flat")
+        self._clear_btn.add_css_class("destructive-action")
         self._clear_btn.set_sensitive(False)
         self._clear_btn.connect("clicked", lambda *_: self._on_clear_history())
 
@@ -70,14 +70,17 @@ class HistoryView(Gtk.ScrolledWindow):
         card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         card.add_css_class("card")
         card.add_css_class("aex-metric-card")
-        val = Gtk.Label(label="0")
-        val.set_xalign(0)
-        val.add_css_class("aex-metric-value")
         lbl = Gtk.Label(label=title)
         lbl.set_xalign(0)
+        lbl.set_ellipsize(Pango.EllipsizeMode.END)
+        lbl.set_width_chars(8)
         lbl.add_css_class("aex-metric-label")
-        card.append(val)
+        val = Gtk.Label(label="0")
+        val.set_xalign(0)
+        val.set_ellipsize(Pango.EllipsizeMode.END)
+        val.add_css_class("aex-metric-value")
         card.append(lbl)
+        card.append(val)
         return val, card
 
     def update_history(self, stats: HistoryStats, entries: list[HistoryEntry]) -> None:

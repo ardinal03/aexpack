@@ -21,8 +21,9 @@ from aexpack.ui.helpers import (
 )
 
 THEME_OPTIONS = [
-    ("dark", "AEXDeck Dark Slate (Default)"),
-    ("system", "Follow GNOME System"),
+    ("system", "Follow System (Default)"),
+    ("dark", "Dark"),
+    ("light", "Light"),
 ]
 
 LANG_OPTIONS = [
@@ -150,7 +151,7 @@ class PreferencesDialog(Adw.PreferencesDialog):
 
     def _on_save_clicked(self, _btn: Gtk.Button) -> None:
         theme_idx = self._theme_row.get_selected()
-        theme_code = THEME_OPTIONS[theme_idx][0] if 0 <= theme_idx < len(THEME_OPTIONS) else "dark"
+        theme_code = THEME_OPTIONS[theme_idx][0] if 0 <= theme_idx < len(THEME_OPTIONS) else "system"
         lang_idx = self._lang_row.get_selected()
         lang_code = LANG_OPTIONS[lang_idx][0] if 0 <= lang_idx < len(LANG_OPTIONS) else "auto"
         updated = AEXPackSettings(

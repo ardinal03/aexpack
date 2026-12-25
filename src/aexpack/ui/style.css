@@ -1,126 +1,242 @@
-/* AEXPack — AEXDeck Dark-Slate Glass Design System for GTK4 / Libadwaita */
+/* AEXPack — Minimal Native Ubuntu / Libadwaita Companion Stylesheet
+ *
+ * Inspired by Ubuntu App Center: defers all primary surfaces (window, sidebar,
+ * headerbar, cards, dialogs, popovers, banners) to native Ubuntu Yaru / Libadwaita
+ * colors and the user's system accent (@accent_color / @accent_bg_color).
+ */
 
-/* ---- Unified AEX Ecosystem Dark-Slate Glass Theme (default) ---- */
-window.aex-dark-slate {
-    background-color: #0D1017;
-    background-image: radial-gradient(circle at 18% 0%, rgba(79, 140, 255, 0.09), transparent 46%);
-    color: #F1F5F9;
+/* ---- Sidebar Navigation & Typography ---- */
+.navigation-sidebar row.aex-sidebar-row {
+    min-height: 38px;
 }
 
-window.aex-dark-slate .navigation-sidebar,
-window.aex-dark-slate .sidebar-pane {
-    background-color: #111622;
+.aex-sidebar-icon {
+    opacity: 0.78;
 }
 
-window.aex-dark-slate .navigation-sidebar row:selected {
-    background-color: rgba(79, 140, 255, 0.18);
-    color: #82B6FF;
+.navigation-sidebar row.aex-sidebar-row:selected .aex-sidebar-icon,
+button.aex-sidebar-action-btn:hover .aex-sidebar-icon,
+menubutton.aex-sidebar-action-btn > button:hover .aex-sidebar-icon {
+    opacity: 1;
 }
 
-window.aex-dark-slate headerbar {
-    background-color: rgba(17, 22, 34, 0.92);
-    border-bottom: 1px solid #1F2A3E;
+.aex-sidebar-label {
+    font-size: 0.94em;
+    font-weight: 500;
+    letter-spacing: 0.005em;
+}
+
+.navigation-sidebar row.aex-sidebar-row:selected .aex-sidebar-label {
+    font-weight: 600;
+}
+
+.aex-nav-count {
+    font-variant-numeric: tabular-nums;
+    font-size: 0.80em;
+    font-weight: 500;
+    opacity: 0.65;
+}
+
+.navigation-sidebar row.aex-sidebar-row:selected .aex-nav-count {
+    opacity: 0.88;
+}
+
+/* ---- Sidebar Bottom Actions (Exact Geometry Match With Navigation Rows) ---- */
+button.aex-sidebar-action-btn,
+menubutton.aex-sidebar-action-btn > button {
+    margin: 0;
+    padding: 0 12px;
+    min-height: 38px;
+    border-radius: 6px;
+    font-weight: 500;
+}
+
+.aex-bottom-bar {
+    min-height: 54px;
+    padding: 0 20px;
+    border-top: 1px solid alpha(currentColor, 0.10);
+    background-color: @headerbar_bg_color;
+}
+
+.aex-status-dot {
+    min-width: 7px;
+    min-height: 7px;
+    border-radius: 999px;
+}
+
+.aex-status-dot-idle {
+    background-color: alpha(currentColor, 0.42);
+}
+
+.aex-status-dot-scanning {
+    background-color: @accent_bg_color;
+}
+
+.aex-status-dot-ok {
+    background-color: #26A269;
+}
+
+.aex-status-dot-warn {
+    background-color: #E5A50A;
+}
+
+.aex-sidebar-status {
+    font-variant-numeric: tabular-nums;
+    font-size: 0.80em;
+    font-weight: 500;
+    opacity: 0.65;
+}
+
+/* ---- App Center-Style Cards & Interactive Tiles ---- */
+flowbox.aex-card-grid > flowboxchild {
+    padding: 0;
+    margin: 0;
+    background: none;
     box-shadow: none;
+    outline: none;
 }
 
-window.aex-dark-slate .card,
-window.aex-dark-slate .boxed-list {
-    background-color: rgba(21, 26, 36, 0.88);
-    border: 1px solid #1F2A3E;
-    box-shadow: inset 0 1px 0 rgba(241, 245, 249, 0.05);
+.aex-hero-card {
+    padding: 18px 20px;
+    border-radius: 12px;
 }
 
-window.aex-dark-slate .boxed-list > row {
-    background-color: transparent;
+.aex-content-card {
+    padding: 16px 18px;
+    border-radius: 12px;
 }
 
-window.aex-dark-slate .boxed-list > row:not(:last-child) {
-    border-bottom: 1px solid rgba(31, 42, 62, 0.7);
+.aex-card-btn {
+    padding: 14px 16px;
+    border-radius: 12px;
+    font-weight: normal;
+    transition: background-color 140ms ease, box-shadow 140ms ease;
 }
 
-window.aex-dark-slate .aex-bottom-bar {
-    background-color: #111622;
-    border-top: 1px solid #1F2A3E;
+.aex-card-btn:hover {
+    box-shadow: inset 0 0 0 1px alpha(currentColor, 0.16), 0 2px 6px rgba(0, 0, 0, 0.10);
 }
 
-window.aex-dark-slate button.suggested-action {
-    background-image: linear-gradient(135deg, #38BDF8, #4F8CFF);
-    color: #0B1120;
+.aex-card-btn:active {
+    box-shadow: inset 0 0 0 1px alpha(currentColor, 0.24);
+}
+
+.aex-pkg-card {
+    padding: 14px 16px;
+}
+
+.aex-pkg-size {
     font-weight: 700;
+    opacity: 0.84;
 }
 
-window.aex-dark-slate button.destructive-action {
-    background-color: #EF4444;
-    color: #FFFFFF;
-    font-weight: 700;
+/* ---- Metrics & Typography ---- */
+.aex-metric-card {
+    padding: 14px 16px;
+    border-radius: 12px;
+    box-shadow: inset 0 0 0 1px alpha(currentColor, 0.06);
 }
 
-window.aex-dark-slate progressbar > trough {
-    background-color: #1D2433;
-    border-radius: 999px;
+.aex-metric-icon {
+    opacity: 0.92;
 }
 
-window.aex-dark-slate progressbar > trough > progress {
-    background-image: linear-gradient(90deg, #38BDF8, #4F8CFF);
-    border-radius: 999px;
+.aex-card-btn:hover .aex-metric-icon {
+    opacity: 1;
 }
 
-/* Dark-Slate vibrant semantic colors */
-window.aex-dark-slate .aex-metric-value {
-    color: #82B6FF;
+.aex-metric-icon-amber {
+    color: #D97706;
 }
 
-window.aex-dark-slate .aex-badge-snap {
-    background-color: rgba(56, 189, 248, 0.16);
-    color: #38BDF8;
+.aex-metric-icon-cyan {
+    color: #0284C7;
 }
 
-window.aex-dark-slate .aex-badge-apt {
-    background-color: rgba(79, 140, 255, 0.18);
-    color: #82B6FF;
+.aex-metric-icon-blue {
+    color: #2563EB;
 }
 
-window.aex-dark-slate .aex-badge-flatpak {
-    background-color: rgba(16, 185, 129, 0.16);
-    color: #34D399;
+.aex-metric-icon-green {
+    color: #059669;
 }
 
-window.aex-dark-slate .aex-badge-warn {
-    background-color: rgba(245, 158, 11, 0.18);
+window.aex-native-dark .aex-metric-icon-amber {
     color: #FBBF24;
 }
 
-window.aex-dark-slate .aex-badge-danger {
-    background-color: rgba(239, 68, 68, 0.18);
-    color: #F87171;
+window.aex-native-dark .aex-metric-icon-cyan {
+    color: #38BDF8;
 }
 
-window.aex-dark-slate .aex-badge-protected {
-    background-color: rgba(148, 163, 184, 0.16);
-    color: #94A3B8;
+window.aex-native-dark .aex-metric-icon-blue {
+    color: #60A5FA;
 }
 
-/* ---- Light / Follow-System High-Contrast Semantic Badges & Typography ---- */
-.aex-badge {
-    border-radius: 999px;
-    padding: 2px 9px;
+window.aex-native-dark .aex-metric-icon-green {
+    color: #34D399;
+}
+
+.aex-metric-value {
+    font-variant-numeric: tabular-nums;
+    font-size: 1.75em;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+}
+
+.aex-metric-label {
+    font-size: 0.85em;
+    font-weight: 600;
+    opacity: 0.82;
+}
+
+.aex-metric-meta {
+    font-variant-numeric: tabular-nums;
     font-size: 0.76em;
+    font-weight: 600;
+    opacity: 0.56;
+}
+
+.aex-metric-sub {
+    font-variant-numeric: tabular-nums;
+    font-size: 0.76em;
+    opacity: 0.66;
+}
+
+.aex-metric-chev {
+    opacity: 0.40;
+}
+
+.aex-card-btn:hover .aex-metric-chev {
+    opacity: 0.82;
+}
+
+.aex-mono {
+    font-family: "Ubuntu Mono", monospace;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---- Minimal Borderless Semantic Tags (Auto-Adaptive Light & Dark) ---- */
+.aex-badge {
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-size: 0.75em;
     font-weight: 700;
     letter-spacing: 0.02em;
 }
 
 .aex-badge-snap {
-    background-color: rgba(2, 132, 199, 0.14);
+    background-color: rgba(2, 132, 199, 0.13);
     color: #0369A1;
 }
 
 .aex-badge-apt {
-    background-color: rgba(37, 99, 235, 0.14);
+    background-color: rgba(37, 99, 235, 0.13);
     color: #1D4ED8;
 }
 
 .aex-badge-flatpak {
-    background-color: rgba(5, 150, 105, 0.14);
+    background-color: rgba(5, 150, 105, 0.13);
     color: #047857;
 }
 
@@ -130,45 +246,145 @@ window.aex-dark-slate .aex-badge-protected {
 }
 
 .aex-badge-danger {
-    background-color: rgba(220, 38, 38, 0.15);
+    background-color: rgba(220, 38, 38, 0.14);
     color: #B91C1C;
 }
 
 .aex-badge-protected {
-    background-color: rgba(71, 85, 105, 0.14);
-    color: #475569;
+    background-color: alpha(currentColor, 0.10);
+    color: alpha(currentColor, 0.78);
 }
 
-.aex-metric-card {
-    padding: 14px 16px;
-    border-radius: 14px;
+window.aex-native-dark .aex-badge-snap {
+    background-color: rgba(56, 189, 248, 0.16);
+    color: #7DD3FC;
 }
 
-.aex-metric-value {
-    font-family: "Ubuntu Mono", monospace;
-    font-variant-numeric: tabular-nums;
-    font-size: 1.55em;
-    font-weight: 800;
-    color: #1D4ED8;
+window.aex-native-dark .aex-badge-apt {
+    background-color: rgba(96, 165, 250, 0.17);
+    color: #93C5FD;
 }
 
-.aex-metric-label {
-    font-size: 0.84em;
-    opacity: 0.80;
+window.aex-native-dark .aex-badge-flatpak {
+    background-color: rgba(52, 211, 153, 0.16);
+    color: #6EE7B7;
 }
 
-.aex-metric-sub {
-    font-size: 0.76em;
+window.aex-native-dark .aex-badge-warn {
+    background-color: rgba(251, 191, 36, 0.18);
+    color: #FCD34D;
+}
+
+window.aex-native-dark .aex-badge-danger {
+    background-color: rgba(248, 113, 113, 0.18);
+    color: #FCA5A5;
+}
+
+window.aex-native-dark .aex-badge-protected {
+    background-color: alpha(currentColor, 0.11);
+    color: alpha(currentColor, 0.78);
+}
+
+/* ---- Packages Underline Tab Bar ---- */
+.aex-tab-bar {
+    padding: 0;
+}
+
+button.aex-filter-tab {
+    background: none;
+    background-color: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    box-shadow: none;
+    min-height: 36px;
+    margin: 0;
+    padding: 0 12px;
+    font-size: 0.90em;
+    font-weight: 600;
     opacity: 0.65;
+    transition: opacity 140ms ease, border-color 140ms ease, background-color 140ms ease;
 }
 
-.aex-mono {
-    font-family: "Ubuntu Mono", monospace;
+button.aex-filter-tab:hover {
+    opacity: 0.92;
+    background-color: alpha(currentColor, 0.05);
+}
+
+button.aex-filter-tab:checked {
+    opacity: 1;
+    background: none;
+    background-color: transparent;
+    border-bottom: 2px solid @accent_color;
+    color: inherit;
+}
+
+/* ---- Ubuntu-Style Linked SpinButton (- / + Stepper, Matching 34px Uniform Buttons) ---- */
+spinbutton.aex-spinbutton {
+    min-height: 34px;
+    border-radius: 8px;
+    background-color: alpha(currentColor, 0.06);
+    border: 1px solid alpha(currentColor, 0.16);
+    padding: 0;
+    border-spacing: 0;
+    transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+spinbutton.aex-spinbutton:focus-within {
+    border-color: @accent_color;
+    box-shadow: 0 0 0 1px alpha(@accent_color, 0.45);
+}
+
+spinbutton.aex-spinbutton > text {
+    min-width: 44px;
+    min-height: 32px;
+    padding: 0 10px;
     font-variant-numeric: tabular-nums;
+    font-weight: 600;
 }
 
-.aex-bottom-bar {
-    padding: 12px 18px;
-    border-top: 1px solid alpha(currentColor, 0.12);
-    background-color: @headerbar_bg_color;
+spinbutton.aex-spinbutton > button.image-button.down,
+spinbutton.aex-spinbutton > button.image-button.up {
+    min-width: 34px;
+    min-height: 32px;
+    padding: 0;
+    margin: 0;
+    border: none;
+    border-left: 1px solid alpha(currentColor, 0.14);
+    border-radius: 0;
+    background-color: alpha(currentColor, 0.05);
+    box-shadow: none;
+    transition: background-color 140ms ease;
+}
+
+spinbutton.aex-spinbutton > button.image-button.up:last-child {
+    border-radius: 0 7px 7px 0;
+}
+
+spinbutton.aex-spinbutton > button.image-button.down:hover,
+spinbutton.aex-spinbutton > button.image-button.up:hover {
+    background-color: alpha(currentColor, 0.14);
+}
+
+spinbutton.aex-spinbutton > button.image-button.down:active,
+spinbutton.aex-spinbutton > button.image-button.up:active {
+    background-color: alpha(currentColor, 0.22);
+}
+
+spinbutton.aex-spinbutton > button.image-button.down:disabled,
+spinbutton.aex-spinbutton > button.image-button.up:disabled {
+    opacity: 0.35;
+}
+
+.aex-detail-header-title {
+    padding: 0 6px;
+}
+
+.aex-header-search {
+    min-height: 32px;
+}
+
+.aex-log-frame {
+    border-radius: 8px;
+    border: 1px solid alpha(currentColor, 0.14);
 }

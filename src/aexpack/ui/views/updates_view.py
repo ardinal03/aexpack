@@ -9,7 +9,7 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, Gtk
+from gi.repository import Adw, Gtk, Pango
 
 from aexpack.i18n import _
 from aexpack.models import AuditReport, UpdateItem
@@ -56,21 +56,32 @@ class UpdatesView(Gtk.ScrolledWindow):
 
         self._root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=18)
 
-        # Action bar
-        header_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        summary_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        # Updates Summary Card
+        header_card = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=14)
+        header_card.add_css_class("card")
+        header_card.add_css_class("aex-hero-card")
+
+        summary_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3)
         summary_box.set_hexpand(True)
+        summary_box.set_valign(Gtk.Align.CENTER)
 
         self._summary_lbl = Gtk.Label(label=_("Checking updates..."))
-        self._summary_lbl.add_css_class("heading")
+        self._summary_lbl.add_css_class("title-3")
         self._summary_lbl.set_xalign(0)
+        self._summary_lbl.set_ellipsize(Pango.EllipsizeMode.END)
+        self._summary_lbl.set_width_chars(10)
         summary_box.append(self._summary_lbl)
 
         self._apt_refresh_lbl = Gtk.Label(label="")
         self._apt_refresh_lbl.add_css_class("dim-label")
         self._apt_refresh_lbl.add_css_class("caption")
         self._apt_refresh_lbl.set_xalign(0)
+        self._apt_refresh_lbl.set_ellipsize(Pango.EllipsizeMode.END)
+        self._apt_refresh_lbl.set_width_chars(10)
         summary_box.append(self._apt_refresh_lbl)
+
+        actions_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        actions_box.set_valign(Gtk.Align.CENTER)
 
         check_apt_btn = Gtk.Button(label=_("Refresh APT Lists"))
         check_apt_btn.set_tooltip_text(_("Runs apt-get update via PolicyKit to fetch latest APT metadata"))
@@ -83,10 +94,12 @@ class UpdatesView(Gtk.ScrolledWindow):
         self._update_all_btn.set_sensitive(False)
         self._update_all_btn.connect("clicked", lambda *_: self._on_update_all(list(self._current_updates)))
 
-        header_row.append(summary_box)
-        header_row.append(check_apt_btn)
-        header_row.append(self._update_all_btn)
-        self._root.append(header_row)
+        actions_box.append(check_apt_btn)
+        actions_box.append(self._update_all_btn)
+
+        header_card.append(summary_box)
+        header_card.append(actions_box)
+        self._root.append(header_card)
 
         self._list_container = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
         self._root.append(self._list_container)
@@ -161,6 +174,7 @@ class UpdatesView(Gtk.ScrolledWindow):
                     row.add_suffix(sz)
 
                 btn = Gtk.Button(label=_("Update"))
+                btn.add_css_class("suggested-action")
                 btn.set_valign(Gtk.Align.CENTER)
                 btn.connect("clicked", lambda *_, u=item: self._on_update_single(u))
                 row.add_suffix(btn)

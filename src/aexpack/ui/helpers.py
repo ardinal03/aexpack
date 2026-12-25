@@ -54,6 +54,30 @@ def make_switch_row(title: str, subtitle: str = "") -> Adw.SwitchRow:
     return row
 
 
+def _find_spinbutton(widget: Gtk.Widget) -> Optional[Gtk.SpinButton]:
+    if isinstance(widget, Gtk.SpinButton):
+        return widget
+    child = widget.get_first_child()
+    while child is not None:
+        found = _find_spinbutton(child)
+        if found is not None:
+            return found
+        child = child.get_next_sibling()
+    return None
+
+
+def _find_child_by_css_class(widget: Gtk.Widget, css_class: str) -> Optional[Gtk.Widget]:
+    if css_class in widget.get_css_classes():
+        return widget
+    child = widget.get_first_child()
+    while child is not None:
+        found = _find_child_by_css_class(child, css_class)
+        if found is not None:
+            return found
+        child = child.get_next_sibling()
+    return None
+
+
 def make_spin_row(
     title: str,
     subtitle: str = "",
@@ -66,6 +90,17 @@ def make_spin_row(
         row.set_subtitle(subtitle)
     if adjustment is not None:
         row.set_adjustment(adjustment)
+    row.set_width_chars(4)
+    row.set_max_width_chars(6)
+    title_box = _find_child_by_css_class(row, "title")
+    if title_box is not None:
+        title_box.set_hexpand(True)
+    sb = _find_spinbutton(row)
+    if sb is not None:
+        sb.set_hexpand(False)
+        sb.set_halign(Gtk.Align.END)
+        sb.set_valign(Gtk.Align.CENTER)
+        sb.add_css_class("aex-spinbutton")
     return row
 
 
@@ -77,3 +112,11 @@ def make_combo_row(title: str, model: Gtk.StringList, subtitle: str = "") -> Adw
         row.set_subtitle(subtitle)
     row.set_model(model)
     return row
+
+
+def backend_badge_class(backend: str) -> str:
+    if backend == "snap":
+        return "aex-badge-snap"
+    if backend == "flatpak":
+        return "aex-badge-flatpak"
+    return "aex-badge-apt"

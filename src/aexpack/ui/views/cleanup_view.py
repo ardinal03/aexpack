@@ -149,6 +149,7 @@ class CleanupView(Gtk.Box):
         bar_title.set_hexpand(True)
 
         select_safe_btn = Gtk.Button(label=_("Select Safe"))
+        select_safe_btn.add_css_class("suggested-action")
         select_safe_btn.connect("clicked", lambda *_: self._select_safe_defaults())
         clear_sel_btn = Gtk.Button(label=_("Clear Selection"))
         clear_sel_btn.connect("clicked", lambda *_: self._set_all_selected(False))
@@ -173,15 +174,18 @@ class CleanupView(Gtk.Box):
 
         self._selection_label = Gtk.Label(label=_("0 items selected (0 B)"))
         self._selection_label.set_xalign(0)
+        self._selection_label.set_valign(Gtk.Align.CENTER)
         self._selection_label.set_hexpand(True)
         self._selection_label.set_ellipsize(Pango.EllipsizeMode.END)
         self._selection_label.add_css_class("heading")
         self._selection_label.add_css_class("aex-mono")
 
         self._trash_check = Gtk.CheckButton(label=_("Move orphaned ~/snap to Trash"))
+        self._trash_check.set_valign(Gtk.Align.CENTER)
         self._trash_check.set_active(True)
 
         self._clean_btn = Gtk.Button(label=_("Review & Clean..."))
+        self._clean_btn.set_valign(Gtk.Align.CENTER)
         self._clean_btn.add_css_class("destructive-action")
         self._clean_btn.set_sensitive(False)
         self._clean_btn.connect("clicked", self._on_clean_clicked)

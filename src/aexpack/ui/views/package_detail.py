@@ -10,11 +10,16 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, Gtk
+from gi.repository import Adw, Gtk, Pango
 
 from aexpack.i18n import _
 from aexpack.models import PackageRecord, RevisionInfo, UpdateItem
-from aexpack.ui.helpers import make_action_row, make_preferences_group, make_switch_row
+from aexpack.ui.helpers import (
+    backend_badge_class,
+    make_action_row,
+    make_preferences_group,
+    make_switch_row,
+)
 from aexpack.ui.widgets.storage_bar import BarSegment, StorageBar
 from aexpack.utils.formatting import format_bytes
 
@@ -38,8 +43,6 @@ class PackageDetailPage(Adw.NavigationPage):
         self._on_update_package = on_update_package
 
         toolbar = Adw.ToolbarView()
-        header = Adw.HeaderBar()
-        toolbar.add_top_bar(header)
 
         if pkg.is_running:
             running_banner = Adw.Banner(
@@ -60,30 +63,27 @@ class PackageDetailPage(Adw.NavigationPage):
 
         root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=20)
 
-        # Header summary card
-        header_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        # Clean Header Card with Info Strip
+        header_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
         header_box.add_css_class("card")
-        h_inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        h_inner.set_margin_top(16)
-        h_inner.set_margin_bottom(16)
-        h_inner.set_margin_start(18)
-        h_inner.set_margin_end(18)
+        header_box.add_css_class("aex-hero-card")
+
+        hero_top = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=16)
+
+        hero_body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        hero_body.set_hexpand(True)
+        hero_body.set_valign(Gtk.Align.CENTER)
 
         title_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         name_lbl = Gtk.Label(label=pkg.name)
-        name_lbl.add_css_class("title-2")
+        name_lbl.add_css_class("title-1")
         name_lbl.set_xalign(0)
+        name_lbl.set_wrap(True)
         title_row.append(name_lbl)
 
         backend_badge = Gtk.Label(label=pkg.backend.upper())
         backend_badge.add_css_class("aex-badge")
-        backend_badge.add_css_class(
-            "aex-badge-snap"
-            if pkg.backend == "snap"
-            else "aex-badge-flatpak"
-            if pkg.backend == "flatpak"
-            else "aex-badge-apt"
-        )
+        backend_badge.add_css_class(backend_badge_class(pkg.backend))
         backend_badge.set_valign(Gtk.Align.CENTER)
         title_row.append(backend_badge)
 
@@ -115,30 +115,61 @@ class PackageDetailPage(Adw.NavigationPage):
             prot.set_valign(Gtk.Align.CENTER)
             title_row.append(prot)
 
-        h_inner.append(title_row)
+        hero_body.append(title_row)
 
         if pkg.summary:
             sum_lbl = Gtk.Label(label=pkg.summary)
             sum_lbl.set_xalign(0)
             sum_lbl.set_wrap(True)
             sum_lbl.add_css_class("dim-label")
-            h_inner.append(sum_lbl)
+            hero_body.append(sum_lbl)
 
-        meta_parts = [_("Version: {v}").format(v=pkg.version or "?")]
-        if pkg.channel:
-            meta_parts.append(_("Channel: {c}").format(c=pkg.channel))
+        hero_top.append(hero_body)
+
+        if pending_update is not None:
+            quick_upd = Gtk.Button(label=_("Update"))
+            quick_upd.set_valign(Gtk.Align.CENTER)
+            quick_upd.add_css_class("suggested-action")
+            quick_upd.connect("clicked", lambda *_: self._on_update_package(pending_update))
+            hero_top.append(quick_upd)
+
+        header_box.append(hero_top)
+        header_box.append(Gtk.Separator(orientation=Gtk.Orientation.HORIZONTAL))
+
+        # App Center-style 4-column info strip
+        info_strip = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=0)
+        info_strip.set_homogeneous(False)
+        info_items = [
+            (_("Version"), pkg.version or "?"),
+            (_("Source"), pkg.channel or pkg.backend.upper()),
+            (_("Total Size"), format_bytes(pkg.storage.total_bytes)),
+            (_("Install"), pkg.install_reason),
+        ]
         if pkg.base_snap:
-            meta_parts.append(_("Base: {b}").format(b=pkg.base_snap))
-        meta_parts.append(_("Install: {r}").format(r=pkg.install_reason))
-        meta_parts.append(_("Total footprint: {s}").format(s=format_bytes(pkg.storage.total_bytes)))
+            info_items.append((_("Base"), pkg.base_snap))
 
-        meta_lbl = Gtk.Label(label=" · ".join(meta_parts))
-        meta_lbl.set_xalign(0)
-        meta_lbl.set_wrap(True)
-        meta_lbl.add_css_class("caption")
-        h_inner.append(meta_lbl)
+        for idx, (k, v) in enumerate(info_items):
+            if idx > 0:
+                sep = Gtk.Separator(orientation=Gtk.Orientation.VERTICAL)
+                sep.set_margin_top(2)
+                sep.set_margin_bottom(2)
+                info_strip.append(sep)
+            col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+            col.set_hexpand(True)
+            col.set_halign(Gtk.Align.CENTER)
+            k_lbl = Gtk.Label(label=k)
+            k_lbl.add_css_class("dim-label")
+            k_lbl.add_css_class("caption")
+            v_lbl = Gtk.Label(label=v)
+            v_lbl.set_ellipsize(Pango.EllipsizeMode.END)
+            v_lbl.set_max_width_chars(20)
+            v_lbl.add_css_class("heading")
+            v_lbl.add_css_class("aex-mono")
+            col.append(k_lbl)
+            col.append(v_lbl)
+            info_strip.append(col)
 
-        header_box.append(h_inner)
+        header_box.append(info_strip)
         root.append(header_box)
 
         # Storage breakdown section with visual bar
@@ -237,7 +268,7 @@ class PackageDetailPage(Adw.NavigationPage):
                 else:
                     rm_btn = Gtk.Button(label=_("Remove"))
                     rm_btn.set_valign(Gtk.Align.CENTER)
-                    rm_btn.add_css_class("flat")
+                    rm_btn.add_css_class("destructive-action")
                     rm_btn.connect("clicked", lambda *_, r=rev: self._on_remove_revisions(pkg, [r]))
                     rev_row.add_suffix(rm_btn)
 
@@ -302,6 +333,10 @@ class PackageDetailPage(Adw.NavigationPage):
         scroll.set_child(clamp)
         toolbar.set_content(scroll)
         self.set_child(toolbar)
+
+    @property
+    def package(self) -> PackageRecord:
+        return self._pkg
 
     @staticmethod
     def _info_row(title: str, subtitle: str, value_text: str) -> Adw.ActionRow:

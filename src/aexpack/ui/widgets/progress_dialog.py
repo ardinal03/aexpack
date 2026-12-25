@@ -79,6 +79,7 @@ class ProgressDialog(Adw.Dialog):
         log_scroll = Gtk.ScrolledWindow()
         log_scroll.set_vexpand(True)
         log_scroll.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC)
+        log_scroll.add_css_class("aex-log-frame")
 
         self._log_buffer = Gtk.TextBuffer()
         self._log_view = Gtk.TextView(buffer=self._log_buffer)

@@ -17,7 +17,7 @@ def default_config_path() -> Path:
 
 @dataclass(slots=True)
 class AEXPackSettings:
-    theme: str = "dark"  # "dark" (AEXDeck Dark Slate) | "system" (Follow GNOME)
+    theme: str = "system"  # "system" (Follow Ubuntu/GNOME) | "dark" | "light"
     language: str = "auto"  # "auto" | "en" | "id"
     notify_enabled: bool = False
     notify_threshold_mb: int = 500
@@ -39,9 +39,9 @@ class SettingsService:
         except (OSError, json.JSONDecodeError):
             return AEXPackSettings()
 
-        theme = str(raw.get("theme", "dark"))
-        if theme not in ("dark", "system"):
-            theme = "dark"
+        theme = str(raw.get("theme", "system"))
+        if theme not in ("system", "dark", "light"):
+            theme = "system"
 
         lang = str(raw.get("language", "auto"))
         if lang not in ("auto", "en", "id"):
