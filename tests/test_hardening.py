@@ -302,9 +302,6 @@ def on_activate(a):
         plan = win._safety.build_cleanup_plan([item], trash_user_data=True, simulate_apt=False)
         _d = DryRunDialog(plan=plan, title=hostile, confirm_label="Clean", on_confirm=lambda *_: None)
         _p = PreferencesDialog(AEXPackSettings(), False, lambda *_: None, lambda: None)
-        win._open_shortcuts_dialog()
-        win._open_about_dialog()
-        win._focus_package_search()
 
         # Explicitly exercise pure-GTK4 Gtk.Snapshot on StorageBar & legend dots
         bar = StorageBar(height=16)
@@ -312,8 +309,11 @@ def on_activate(a):
         snap = Gtk.Snapshot.new()
         bar._track.do_snapshot(snap)
 
-        # Actually present window briefly, verify responsive min width, and quit on timer
+        # Present window before modal Adw.Dialogs, verify responsive min width, and quit on timer
         win.present()
+        win._open_shortcuts_dialog()
+        win._open_about_dialog()
+        win._focus_package_search()
         def finish():
             try:
                 min_w, _, _, _ = win.measure(Gtk.Orientation.HORIZONTAL, -1)

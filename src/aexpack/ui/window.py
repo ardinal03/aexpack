@@ -50,6 +50,7 @@ class AEXPackWindow(Adw.ApplicationWindow):
 
     def __init__(self, application: Adw.Application, auto_scan: bool = True) -> None:
         super().__init__(application=application, title=APP_NAME)
+        self.set_size_request(360, 294)
         self.set_default_size(1100, 740)
 
         self._executor = ThreadPoolExecutor(max_workers=2)
