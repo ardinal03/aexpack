@@ -1,34 +1,27 @@
 # Changelog
 
-All notable changes to **AEXPack** are documented in this file.
+All notable changes to **AEXPack** (AEX Ecosystem) are documented in this file.
 
-## [Unreleased]
+## [1.0.0] - 2026-12-31
 
-### Changed
-- **Native Ubuntu / Libadwaita App Center UI Revamp**:
-  - Switched default theme to **Follow System** (with native **Dark** & **Light** options in Preferences), deferring primary surfaces, buttons, dropdowns, dialogs, and banners to native Ubuntu Yaru / Libadwaita styling.
-  - Replaced the page title bar with a **global HeaderBar SearchBar** (`Ctrl+F` to focus, `Esc` to clear) and unified **Package Detail** drill-down into a single HeaderBar (eliminating double stacked headerbars).
-  - Rebuilt the sidebar with uniform `38px` items, consistent 1px Yaru outline icons, and bottom **Rescan** (with inline relative scan status) + **Menu** rows.
-  - Upgraded **Overview** with strictly `4×1` / `2×2` interactive KPI cards (semantic colored symbolic icons), side-by-side disk partition cards, Top 6 Largest Packages 2-column card grid, and flush-right Ubuntu-style linked `- / +` steppers (`Adw.SpinRow`).
-  - Upgraded **Packages** with a dedicated underline category Tab Bar (`All / Apps / Snap / APT / Flatpak / Obsolete / Unused`) cleanly separated from the count, sort, and **Card Grid / Compact List** control bar, plus a 4-column metadata info strip in **Package Detail**.
+Initial public release of **AEXPack** — a native GTK4/Libadwaita package and storage maintenance deck for Ubuntu GNOME Wayland.
 
-### Fixed & Hardened
-- Reset active Packages tab cleanly to **All** if the **Flatpak** tab is hidden after removing the last Flatpak package.
-- Prevented `Adw.SpinRow` internal title-box lookup from matching label children and hardened responsive minimum widths across all 5 views down to `600px` with zero GTK/Libadwaita warnings.
-- Expanded automated hardening tests to enforce zero unused custom `aex-*` CSS classes and exercise all 3 native theme modes (`system`, `dark`, `light`), HeaderBar search, grid/list switching, and unified detail navigation under `G_DEBUG=fatal-warnings`.
-
-## [1.0.0] - 2026-12-25
-
-Initial stable release of **AEXPack** — Local-First Package & Maintenance Deck for Ubuntu GNOME Wayland (AEX Ecosystem).
-
-### Highlights
-- **AEXDeck Dark-Slate Glass UI**: Native GTK4 + Libadwaita (`AdwNavigationSplitView`) with dark-slate surfaces (`#0D1017` / `#151A24` / `#1F2A3E`), `#38BDF8` → `#4F8CFF` accents, `Ubuntu Mono` metrics, GPU-rendered `Gtk.Snapshot` storage bars (zero Cairo dependency), live *Dark Slate / Follow System* theme switcher, and GNOME keyboard shortcuts (`Ctrl+R/F/E/,/1..5/?`).
+### Added
+- **Native Ubuntu / Libadwaita App Center UI**:
+  - **Follow System** default theme (plus native **Dark** and **Light** options), global HeaderBar Search (`Ctrl+F` / `Esc`), unified single-HeaderBar Package Detail view, and App Center-style sidebar with bottom **Rescan** and **Menu** rows.
+  - **Overview Deck**: `4x1` / `2x2` KPI cards, `/` & `/home` disk partition cards, GPU-rendered `Gtk.Snapshot` segmented storage bars (zero Cairo dependency), Top 6 Largest Packages grid, Snap loop-mount & refresh health, held/broken APT alerts, and `Adw.SpinRow` `system refresh.retain` stepper.
+  - **Packages Browser**: Underline category Tab Bar (`All / Apps / Snap / APT / Flatpak / Obsolete / Unused`), sort controls, and **Card Grid / Compact List** switcher.
+  - Full English and Indonesian (`id`) gettext localization and GNOME keyboard shortcuts (`Ctrl+R/F/E/,/1..5/?`).
 - **Snap, APT & Optional Flatpak Maintenance**:
-  - Snap disabled revisions (`refresh.retain` control), `/var/lib/snapd/cache` (on-demand privileged scan), saved snapshots, orphaned `~/snap` & `/var/snap` directories, unused base/runtime/content snaps, `/dev/loop` mounts, and running Snap detection.
-  - APT unused dependencies (`autoremove`), residual configs (`rc`), `.deb` archive cache, old Linux kernels (retaining active + newest), held/broken `dpkg` detection, and Manual/Apps package filter.
-  - Optional pluggable Flatpak adapter (unused runtimes, orphaned `~/.var/app`, updates) with zero overhead when Flatpak is not installed.
-- **Safe-by-Default & Hardened Privilege Boundary**:
-  - Zero-prompt startup, read-only `apt-get -s` reverse-dependency dry-run simulation with automatic collateral critical-package blocking, Trash-first orphaned user data cleanup with folder inspection, and live streaming progress output.
-  - Fail-closed `/usr/libexec/aexpack-helper` with strict JSON allowlist, sanitized `PATH`, 1 MiB / 500-action caps, `--` option separators, disabled-revision & `rc`-only checks, and `/usr/` installation integrity enforcement.
-- **History, Optional Monitoring, Export & Localization**:
-  - Cumulative cleanup history & stats (`~/.local/share/aexpack/history.json`), Markdown/JSON report export, optional `systemd --user` threshold timer + GNOME notifications, 100%-covered English & Indonesian (`po/id.po`) localization, AppStream metadata, native `.deb` packager, and GitHub Actions CI/Release workflow.
+  - Zero-prompt unprivileged startup reads via `/run/snapd.socket`, `python3-apt`, `dpkg-query`, and optional `flatpak` CLI, with one-click privileged `/var/lib/snapd/cache` inspection.
+  - Detects disabled Snap revisions, saved snapshots, orphaned `~/snap` & `/var/snap` directories, unused base/content snaps, `/dev/loop` mounts, APT `autoremove` candidates, residual `rc` configs, `.deb` cache, old Linux kernels, and unused Flatpak runtimes.
+- **Safe-by-Default Privilege Boundary**:
+  - Read-only `apt-get -s` reverse-dependency guard blocking removal of critical system packages.
+  - Fail-closed Polkit helper (`/usr/libexec/aexpack-helper`) with sanitized `PATH`, `1 MiB` payload limit, `--` separators, and Trash-first (`Gio.File.trash`) cleanup for orphaned user directories.
+- **Headless CLI, History, Packaging & GitHub Showcase**:
+  - `--audit-json`, `--check-threshold --threshold-mb N --notify`, reclaimed-space history (`history.json`), Markdown/JSON audit export, native `.deb` packaging (`scripts/build-deb.sh`), GitHub Actions CI/Pages/Release workflows (`SHA256SUMS.txt`), Dependabot, templates, and interactive GitHub Pages showcase (`site/`).
+
+### Hardened
+- Reset active Packages tab to **All** if the **Flatpak** tab hides after removing the last Flatpak package.
+- Prevented `Adw.SpinRow` internal title-box lookup from matching label children and hardened responsive minimum widths down to `600px` with zero GTK/Libadwaita warnings.
+- Expanded automated tests to enforce zero unused custom `aex-*` CSS classes and cover all 3 theme modes (`system`, `dark`, `light`), HeaderBar search, grid/list switching, and unified detail navigation under `G_DEBUG=fatal-warnings`.

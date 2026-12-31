@@ -1,0 +1,49 @@
+name: Bug Report
+description: Report a bug in AEXPack UI, Snap/APT/Flatpak audit, safety simulation, or Polkit helper
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting an issue! Running `aexpack --audit-json` (redacting personal paths if needed) helps reproduce storage or backend issues fast.
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - Native GTK4 / Libadwaita UI
+        - Snap Backend (/run/snapd.socket & orphans)
+        - APT Backend & apt-get -s Safety Guard
+        - Optional Flatpak Backend
+        - Privileged Helper (/usr/libexec/aexpack-helper)
+        - CLI (--audit-json / --check-threshold)
+        - Debian Package (.deb)
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and expected behavior.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Open AEXPack -> ...
+        2. Click ...
+        3. Observe ...
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Ubuntu / GNOME Version & Package Source
+      placeholder: "e.g. Ubuntu 24.04.2 LTS GNOME Wayland, aexpack 1.0.0 (.deb)"

@@ -2,7 +2,14 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-VERSION="1.0.0"
+DEFAULT_VERSION="$(sed -n 's/^APP_VERSION = "\([^"]*\)"/\1/p' "${REPO_ROOT}/src/aexpack/__init__.py" | head -n1)"
+VERSION="${AEXPACK_VERSION:-${DEFAULT_VERSION:-1.0.0}}"
+VERSION="${VERSION#v}"
+if [[ ! "${VERSION}" =~ ^[0-9A-Za-z.+~-]+$ ]]; then
+  echo "Invalid VERSION: ${VERSION}" >&2
+  exit 1
+fi
+DEB_VERSION="${VERSION/-/~}"
 PKG_NAME="aexpack"
 ARCH="all"
 STAGE_DIR="$(mktemp -d)"
@@ -26,6 +33,11 @@ install -d -m 0755 "${STAGE_DIR}/usr/share/locale"
 # Python package
 cp -r "${REPO_ROOT}/src/aexpack" "${STAGE_DIR}/usr/lib/python3/dist-packages/"
 find "${STAGE_DIR}/usr/lib/python3/dist-packages/aexpack" -name "__pycache__" -type d -exec rm -rf {} +
+
+# Stamp APP_VERSION when overridden via AEXPACK_VERSION
+if [[ "${VERSION}" != "${DEFAULT_VERSION}" ]]; then
+  sed -i "s/^APP_VERSION = \".*\"/APP_VERSION = \"${VERSION}\"/" "${STAGE_DIR}/usr/lib/python3/dist-packages/aexpack/__init__.py"
+fi
 
 # Launcher binary
 cat > "${STAGE_DIR}/usr/bin/aexpack" <<'EOF'
@@ -54,7 +66,7 @@ chmod 0755 "${STAGE_DIR}/usr/bin/aexpack" "${STAGE_DIR}/usr/libexec/aexpack-help
 INSTALLED_KB="$(du -sk "${STAGE_DIR}/usr" | awk '{print $1}')"
 cat > "${STAGE_DIR}/DEBIAN/control" <<EOF
 Package: ${PKG_NAME}
-Version: ${VERSION}
+Version: ${DEB_VERSION}
 Section: admin
 Priority: optional
 Architecture: ${ARCH}
@@ -62,15 +74,15 @@ Installed-Size: ${INSTALLED_KB}
 Maintainer: ardinal03 <ardinal.arif.s@gmail.com>
 Homepage: https://github.com/ardinal03/aexpack
 Depends: python3 (>= 3.11), python3-gi, gir1.2-gtk-4.0, gir1.2-adw-1, python3-apt, policykit-1 | pkexec
-Description: AEXPack — Local-First Package & Maintenance Deck for Ubuntu GNOME
+Description: AEXPack - Local-First Package and Maintenance Deck for Ubuntu GNOME
  A native GTK4/Libadwaita installed package and maintenance deck for Ubuntu
- GNOME Wayland (part of the AEX Ecosystem alongside AEXDeck and AEXTube).
- Inspects Snap, APT, and optional Flatpak packages, visualizes disk usage,
- detects obsolete revisions, caches, snapshots, orphaned data, unused
- dependencies, residual configs, and old kernels, and cleans them safely
- with read-only APT simulation and dry-run previews.
+ GNOME Wayland (part of the AEX Ecosystem). Inspects Snap, APT, and optional
+ Flatpak packages, visualizes disk usage, detects obsolete revisions, caches,
+ snapshots, orphaned data, unused dependencies, residual configs, and old
+ kernels, and cleans them safely with read-only APT simulation and dry-run
+ previews.
 EOF
 
-OUT_DEB="${OUT_DIR}/${PKG_NAME}_${VERSION}_${ARCH}.deb"
+OUT_DEB="${OUT_DIR}/${PKG_NAME}_${DEB_VERSION}_${ARCH}.deb"
 dpkg-deb --root-owner-group --build "${STAGE_DIR}" "${OUT_DEB}"
 echo "Built: ${OUT_DEB}"

@@ -1,0 +1,26 @@
+name: Feature Request
+description: Suggest a new storage detector, safety guard, or Ubuntu GNOME UX improvement
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or Use Case
+      description: What Ubuntu package or storage maintenance pain point should AEXPack solve?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: How should this work across the UI, backend adapters, or headless CLI?
+    validations:
+      required: true
+
+  - type: textarea
+    id: safety
+    attributes:
+      label: Safety & Privilege Impact
+      description: Can this stay zero-prompt (unprivileged read), and how does it avoid breaking installed desktop packages?
