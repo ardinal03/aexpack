@@ -425,7 +425,7 @@ class AEXPackWindow(Adw.ApplicationWindow):
                     "(AEX Ecosystem — alongside AEXDeck and AEXTube)."
                 )
             ),
-            license_type=Gtk.License.MIT_X11,
+            license_type=Gtk.License.GPL_3_0,
         )
         about.present(self)
 

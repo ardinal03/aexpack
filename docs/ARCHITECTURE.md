@@ -48,7 +48,7 @@ AEXPack/
 ├── .github/workflows/ci.yml               # CI tests (xvfb + fatal-warnings) & tag .deb release
 ├── CHANGELOG.md                           # Clean v1.0.0 release notes
 ├── CONTRIBUTING.md                        # Dev setup & safety/i18n/UI rules
-├── LICENSE                                # MIT License
+├── LICENSE                                # GPL-3.0 License
 ├── README.md                              # AEX Ecosystem showcase & usage guide
 ├── SECURITY.md                            # Threat model & vulnerability disclosure
 ├── pyproject.toml

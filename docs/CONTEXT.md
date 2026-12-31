@@ -45,7 +45,7 @@ On Ubuntu GNOME systems, users routinely experience unexplained disk usage growt
 
 - **Primary OS**: Ubuntu Desktop with GNOME on Wayland (validated on **Ubuntu 26.04.1 LTS**, GTK `4.22.4`, Libadwaita `1.9.1`, and CI-tested on **Ubuntu 24.04 LTS**).
 - **Runtime Dependencies**: Python 3.11+, `python3-gi`, `gir1.2-gtk-4.0`, `gir1.2-adw-1`, `python3-apt`, `snapd`, `pkexec` (zero `python3-gi-cairo` required).
-- **App ID / Binary / License**: `io.github.ardinal03.AEXPack` · `/usr/bin/aexpack` · `/usr/libexec/aexpack-helper` · **MIT License**.
+- **App ID / Binary / License**: `io.github.ardinal03.AEXPack` · `/usr/bin/aexpack` · `/usr/libexec/aexpack-helper` · **GPL-3.0 License**.
 
 ---
 
