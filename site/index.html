@@ -59,7 +59,16 @@
   <div class="ambient-canvas" aria-hidden="true">
     <span class="ambient-orb orb-1"></span>
     <span class="ambient-orb orb-2"></span>
+    <span class="ambient-orb orb-3"></span>
+    <span class="ambient-cursor" id="ambient-cursor"></span>
     <div class="bg-dot-grid"></div>
+    <svg class="bg-geometric" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none">
+      <g stroke="rgba(148, 163, 184, 0.1)" stroke-width="1">
+        <circle cx="1060" cy="420" r="210" />
+        <circle class="geo-ring-spin" cx="1060" cy="420" r="325" stroke-dasharray="5 9" stroke="rgba(56, 189, 248, 0.16)" />
+        <circle cx="1060" cy="420" r="450" stroke="rgba(148, 163, 184, 0.06)" />
+      </g>
+    </svg>
   </div>
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
@@ -147,7 +156,7 @@
     <!-- Interactive Ubuntu Storage Bloat Estimator -->
     <section class="section" id="estimator">
       <div class="container">
-        <div class="section-head">
+        <div class="section-head" data-reveal>
           <span class="section-kicker">INTERACTIVE STORAGE SIMULATOR</span>
           <h2>Ubuntu Storage Bloat Estimator</h2>
           <p>
@@ -226,7 +235,7 @@
     <!-- Highlights -->
     <section class="section section-alt" id="features">
       <div class="container">
-        <div class="section-head">
+        <div class="section-head" data-reveal>
           <span class="section-kicker">BUILT FOR UBUNTU GNOME WAYLAND</span>
           <h2>Native App Center Feel, Real Storage Visibility</h2>
           <p>Follows Ubuntu Yaru Light/Dark mode and system accent out of the box, with zero pip dependencies and zero Cairo overhead.</p>
@@ -296,7 +305,7 @@
     <!-- Safety Model -->
     <section class="section" id="safety">
       <div class="container">
-        <div class="section-head">
+        <div class="section-head" data-reveal>
           <span class="section-kicker">FAIL-CLOSED DESIGN</span>
           <h2>Clean Without Breaking Your Desktop</h2>
           <p>Every destructive path sits behind an allowlist, a simulation, or the Trash can.</p>
@@ -322,7 +331,7 @@
     <!-- Install -->
     <section class="section section-alt" id="install">
       <div class="container">
-        <div class="section-head">
+        <div class="section-head" data-reveal>
           <span class="section-kicker">GET STARTED</span>
           <h2>Install on Ubuntu 24.04 LTS+</h2>
           <p>Download the `.deb` package from GitHub Releases or run the headless CLI audit directly.</p>
@@ -356,7 +365,7 @@ aexpack --check-threshold --threshold-mb 500 --notify</code></pre>
     <!-- AEX Ecosystem -->
     <section class="section" id="ecosystem">
       <div class="container">
-        <div class="section-head">
+        <div class="section-head" data-reveal>
           <span class="section-kicker">AEX ECOSYSTEM</span>
           <h2>More Local-First Tools by ardinal03</h2>
           <p>Small, focused utilities for Ubuntu GNOME and Android that stay off the cloud and out of your way.</p>
@@ -399,16 +408,27 @@ aexpack --check-threshold --threshold-mb 500 --notify</code></pre>
   </main>
 
   <footer class="site-footer">
-    <div class="container footer-inner">
-      <div class="footer-brand">
-        <img src="assets/favicon.svg" alt="" width="24" height="24" />
-        <span><strong>AEXPack</strong> · MIT License · Copyright (c) 2026 <a class="inline-link" href="https://github.com/ardinal03" target="_blank" rel="noopener">ardinal03</a> (AEX Ecosystem)</span>
+    <div class="container">
+      <div class="footer-cta" data-reveal>
+        <span class="section-kicker">GET AEXPACK v1.0.0</span>
+        <h2>Reclaim your Ubuntu disk safely.</h2>
+        <p>Zero-prompt startup, live apt-get -s dry-run guards, and Trash-first cleanup in one native GTK4 .deb package.</p>
+        <div class="footer-cta-actions">
+          <a class="btn btn-primary" href="https://github.com/ardinal03/aexpack/releases/latest" target="_blank" rel="noopener">Download Ubuntu .deb</a>
+          <a class="btn btn-ghost" href="https://github.com/ardinal03/aexpack" target="_blank" rel="noopener">View on GitHub</a>
+        </div>
       </div>
-      <div class="footer-links">
-        <a href="https://github.com/ardinal03/aexpack" target="_blank" rel="noopener">GitHub</a>
-        <a href="https://github.com/ardinal03/aexpack/releases" target="_blank" rel="noopener">Releases</a>
-        <a href="https://github.com/ardinal03/aexpack/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a>
-        <a href="https://github.com/ardinal03/aexpack/blob/main/SECURITY.md" target="_blank" rel="noopener">Security</a>
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <img src="assets/favicon.svg" alt="" width="24" height="24" />
+          <span><strong>AEXPack</strong> · MIT License · Copyright (c) 2026 <a class="inline-link" href="https://github.com/ardinal03" target="_blank" rel="noopener">ardinal03</a> (AEX Ecosystem)</span>
+        </div>
+        <div class="footer-links">
+          <a href="https://github.com/ardinal03/aexpack" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://github.com/ardinal03/aexpack/releases" target="_blank" rel="noopener">Releases</a>
+          <a href="https://github.com/ardinal03/aexpack/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a>
+          <a href="https://github.com/ardinal03/aexpack/blob/main/SECURITY.md" target="_blank" rel="noopener">Security</a>
+        </div>
       </div>
     </div>
   </footer>

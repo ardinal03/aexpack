@@ -28,7 +28,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 python3-apt xvfb desktop-file-utils
+            python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 python3-apt xvfb dbus-x11 \
+            adwaita-icon-theme hicolor-icon-theme fonts-dejavu-core desktop-file-utils
 
       - name: Byte-compile Python sources & validate scripts
         run: |
@@ -43,8 +44,18 @@ jobs:
         run: /usr/bin/python3 scripts/compile-po.py
 
       - name: Run unit, security, i18n & GTK4 fatal-warnings tests
+        env:
+          PYTHONPATH: src
+          GDK_BACKEND: x11
+          GSK_RENDERER: cairo
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          GSETTINGS_BACKEND: memory
+          GTK_A11Y: none
+          NO_AT_BRIDGE: "1"
+          XDG_RUNTIME_DIR: /tmp/aexpack-runtime
         run: |
-          PYTHONPATH=src xvfb-run -a /usr/bin/python3 -W default -m unittest discover -s tests -v
+          mkdir -p "$XDG_RUNTIME_DIR" && chmod 700 "$XDG_RUNTIME_DIR"
+          dbus-run-session -- xvfb-run -a -s "-screen 0 1280x800x24" /usr/bin/python3 -W default -m unittest discover -s tests -v
 
       - name: Build & verify native Ubuntu .deb package
         run: |

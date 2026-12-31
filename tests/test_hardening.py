@@ -176,7 +176,7 @@ import gi
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
 from datetime import datetime
-from gi.repository import Adw, GLib, Gtk
+from gi.repository import Adw, Gio, GLib, Gtk
 from aexpack.models import (
     AuditReport, CleanupCategory, CleanupItem, PackageKind, PackageRecord,
     RevisionInfo, StorageBreakdown, UpdateItem
@@ -252,7 +252,10 @@ report = AuditReport(
     running_snaps={"brave"},
 )
 
-app = Adw.Application(application_id="io.github.ardinal03.AEXPack.HardeningTest")
+app = Adw.Application(
+    application_id="io.github.ardinal03.AEXPack.HardeningTest",
+    flags=Gio.ApplicationFlags.NON_UNIQUE,
+)
 errors = []
 
 def on_activate(a):
